@@ -1,0 +1,149 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String  @id @default(cuid())
+  email    String  @unique
+  name     String?
+  avatar   String?
+  password String?
+  provider String  @default("credentials") // credentials, google, github
+
+  // 订阅信息
+  subscription  Subscription?
+  usageCount    Int           @default(0) // 本月使用次数
+  lastResetDate DateTime      @default(now())
+
+  // 关联数据
+  charts  Chart[]
+  apiKeys ApiKey[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan   SubscriptionPlan   @default(FREE)
+  status SubscriptionStatus @default(ACTIVE)
+
+  // Stripe 相关
+  stripeCustomerId         String?
+  stripeSubscriptionId     String?
+  stripePriceId            String?
+  stripeCurrentPeriodStart DateTime?
+  stripeCurrentPeriodEnd   DateTime?
+
+  // 使用限制
+  monthlyLimit    Int     @default(5) // 每月图表生成限制
+  prioritySupport Boolean @default(false)
+  apiAccess       Boolean @default(false)
+  teamFeatures    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("subscriptions")
+}
+
+model Chart {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String
+  chartType   String // line, bar, pie, scatter, area
+
+  // 图表数据和配置
+  data       Json // 原始数据
+  config     Json // ECharts 配置
+  aiInsights Json? // AI 分析结果
+
+  // 对话历史
+  conversationHistory Json @default("[]")
+
+  // 分享设置
+  isPublic   Boolean @default(false)
+  shareToken String? @unique
+  viewCount  Int     @default(0)
+
+  // 标签和分类
+  tags     String[] @default([])
+  category String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("charts")
+}
+
+model ApiKey {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name     String
+  key      String  @unique
+  isActive Boolean @default(true)
+
+  // 使用统计
+  requestCount Int       @default(0)
+  lastUsed     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("api_keys")
+}
+
+model UsageLog {
+  id     String @id @default(cuid())
+  userId String
+
+  action    String // generate_chart, api_call, export_chart
+  chartType String?
+  success   Boolean @default(true)
+
+  // 请求详情
+  requestData  Json?
+  errorMessage String?
+
+  // 性能指标
+  processingTime Int? // 毫秒
+
+  ip        String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@map("usage_logs")
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  UNPAID
+  INCOMPLETE
+}

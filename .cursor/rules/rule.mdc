@@ -1,0 +1,8 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
++ 少用try catch
++ 多考虑代码复用性
++ 不使用ts

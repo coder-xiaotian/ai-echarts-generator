@@ -1,0 +1,7 @@
+---
+description: agent执行命令行的规则
+globs: 
+alwaysApply: false
+---
++ 项目使用pnpm做包管理
++ node使用v20.13.1，用nvm管理

@@ -1,0 +1,6 @@
+---
+description: 
+globs: *.prisma
+alwaysApply: false
+---
++ prisma支持sqlite数据库的Json、数组、枚举

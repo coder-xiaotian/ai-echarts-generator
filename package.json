@@ -2,22 +2,64 @@
   "name": "ai-echarts-generator",
   "version": "0.1.0",
   "private": true,
+  "description": "基于AI的智能图表生成工具，支持自然语言描述生成专业ECharts图表",
+  "keywords": [
+    "AI",
+    "ECharts",
+    "数据可视化",
+    "图表生成器",
+    "Next.js"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "lint:fix": "next lint --fix",
+    "type-check": "tsc --noEmit",
+    "export": "next build && next export",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "db:seed": "node scripts/seed.js",
+    "db:init": "node scripts/init-db.js"
   },
   "dependencies": {
+    "@heroui/react": "2.8.0-beta.6",
+    "@heroui/theme": "^2.4.15",
+    "@prisma/client": "^6.8.2",
+    "@stripe/stripe-js": "^4.8.0",
+    "bcryptjs": "^2.4.3",
+    "echarts": "^5.6.0",
+    "echarts-for-react": "^3.0.2",
+    "framer-motion": "^12.15.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.511.0",
+    "next": "15.3.2",
+    "next-auth": "^4.24.8",
+    "next-themes": "^0.4.6",
+    "papaparse": "^5.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "next": "15.3.2"
+    "stripe": "^17.3.0",
+    "uuid": "^10.0.0",
+    "xlsx": "^0.18.5",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
-    "@eslint/eslintrc": "^3"
+    "prisma": "^6.8.2",
+    "tailwindcss": "^4",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.13.1",
+    "pnpm": ">=8.0.0"
   }
 }
