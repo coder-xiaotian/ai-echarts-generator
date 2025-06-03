@@ -1,0 +1,36 @@
+---
+description: 新建文件、新建目录、重构逻辑
+globs: 
+alwaysApply: false
+---
+## 项目结构
+ src
+├──  app
+│   ├── 󰒍 api
+│   │   ├──  auth
+│   │   │   ├──  [...nextauth]
+│   │   │   │   └──  route.js
+│   │   │   └──  register
+│   │   │       └──  route.js
+│   │   ├──  chat
+│   │   │   ├──  analyze
+│   │   │   │   └──  route.js
+│   │   │   └──  sessions
+│   │   │       ├──  [sessionId]
+│   │   │       │   └──  route.js
+│   │   │       └──  route.js
+│   │   ├──  subscription
+│   │   │   └──  create
+│   │   │       └──  route.js
+│   │   ├──  user
+│   │   │   └──  stats
+│   │   │       └──  route.js
+│   │   └──  webhook
+│   │       └──  stripe
+│   │           └──  route.js
+│   ├──  chat
+│   │   ├──  _components // 页面级别的组件
+│   │   │   └──  DataChatInterface.jsx
+│   │   └──  page.js // 页面
+│   ├──  layout.js   // 页面布局
+│   ├──  page.js     

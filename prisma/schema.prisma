@@ -7,7 +7,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
+  url      = "file:./prisma/dev.db"
 }
 
 model User {
@@ -24,8 +24,8 @@ model User {
   lastResetDate DateTime      @default(now())
 
   // 关联数据
-  charts  Chart[]
-  apiKeys ApiKey[]
+  apiKeys      ApiKey[]
+  chatSessions ChatSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -58,38 +58,6 @@ model Subscription {
   updatedAt DateTime @updatedAt
 
   @@map("subscriptions")
-}
-
-model Chart {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  title       String
-  description String
-  chartType   String // line, bar, pie, scatter, area
-
-  // 图表数据和配置
-  data       Json // 原始数据
-  config     Json // ECharts 配置
-  aiInsights Json? // AI 分析结果
-
-  // 对话历史
-  conversationHistory Json @default("[]")
-
-  // 分享设置
-  isPublic   Boolean @default(false)
-  shareToken String? @unique
-  viewCount  Int     @default(0)
-
-  // 标签和分类
-  tags     String[] @default([])
-  category String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("charts")
 }
 
 model ApiKey {
@@ -132,6 +100,54 @@ model UsageLog {
   createdAt DateTime @default(now())
 
   @@map("usage_logs")
+}
+
+// 聊天会话表
+model ChatSession {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String  @default("新的数据分析")
+  lastMessage String?
+  hasCharts   Boolean @default(false)
+
+  // 数据信息
+  dataInfo Json? // 存储数据的基本信息：行数、列数、列名等
+
+  // 关联的消息
+  messages ChatMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("chat_sessions")
+}
+
+// 聊天消息表
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  type    MessageType @default(USER) // USER, AI
+  content String // 消息内容
+
+  // AI分析结果（仅AI消息有）
+  chartConfig Json? // 生成的图表配置
+  aiInsights  Json? // AI分析洞察
+
+  // 用户意图分析（仅用户消息有）
+  userIntent Json? // 意图分析结果
+
+  createdAt DateTime @default(now())
+
+  @@map("chat_messages")
+}
+
+enum MessageType {
+  USER
+  AI
 }
 
 enum SubscriptionPlan {

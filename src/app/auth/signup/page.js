@@ -12,6 +12,7 @@ import {
   Button,
   Divider,
   Spinner,
+  Form,
 } from "@heroui/react";
 import { Mail, Lock, User, Eye, EyeOff, Github, Chrome } from "lucide-react";
 
@@ -139,7 +140,7 @@ export default function SignUpPage() {
           </CardHeader>
 
           <CardBody className="gap-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <Form onSubmit={handleSubmit}>
               {error && (
                 <div className="p-3 rounded-lg bg-red-50 border border-red-200">
                   <p className="text-red-600 text-sm">{error}</p>
@@ -234,7 +235,7 @@ export default function SignUpPage() {
               >
                 {loading ? "注册中..." : "创建账号"}
               </Button>
-            </form>
+            </Form>
 
             <Divider className="my-4" />
 

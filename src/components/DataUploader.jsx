@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Button, Card, CardBody } from "@heroui/react";
+import { Button, Card, CardBody, Badge } from "@heroui/react";
 import { Upload, FileText, Table, Database } from "lucide-react";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
@@ -10,6 +10,7 @@ export default function DataUploader({ onDataLoad }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [data, setData] = useState(null);
 
   const parseCSV = (file) => {
     return new Promise((resolve, reject) => {
@@ -68,6 +69,30 @@ export default function DataUploader({ onDataLoad }) {
     });
   };
 
+  // 将对象数组转换为二维数组
+  const convertToMatrix = (data) => {
+    if (!data || data.length === 0) {
+      return [];
+    }
+
+    // 获取所有列名作为第一行
+    const columns = Object.keys(data[0]);
+    const matrix = [columns];
+
+    // 添加数据行
+    data.forEach((row) => {
+      const rowData = columns.map((col) => {
+        const value = row[col];
+        // 尝试转换为数字，如果失败则保持原值
+        const numValue = Number(value);
+        return !isNaN(numValue) && value !== "" ? numValue : value;
+      });
+      matrix.push(rowData);
+    });
+
+    return matrix;
+  };
+
   const handleFile = useCallback(
     async (file) => {
       setIsLoading(true);
@@ -98,7 +123,10 @@ export default function DataUploader({ onDataLoad }) {
           throw new Error("文件中没有找到有效数据");
         }
 
-        onDataLoad(data);
+        // 转换为二维数组格式
+        const matrixData = convertToMatrix(data);
+        setData(matrixData);
+        onDataLoad(matrixData);
       } catch (error) {
         setError(error.message);
       } finally {
@@ -143,13 +171,15 @@ export default function DataUploader({ onDataLoad }) {
 
   const sampleData = () => {
     const sample = [
-      { 月份: "1月", 销售额: 12000, 利润: 3000 },
-      { 月份: "2月", 销售额: 15000, 利润: 4500 },
-      { 月份: "3月", 销售额: 18000, 利润: 6000 },
-      { 月份: "4月", 销售额: 22000, 利润: 7500 },
-      { 月份: "5月", 销售额: 25000, 利润: 9000 },
-      { 月份: "6月", 销售额: 28000, 利润: 10500 },
+      ["月份", "销售额", "利润"],
+      ["1月", 12000, 3000],
+      ["2月", 15000, 4500],
+      ["3月", 18000, 6000],
+      ["4月", 22000, 7500],
+      ["5月", 25000, 9000],
+      ["6月", 28000, 10500],
     ];
+    setData(sample);
     onDataLoad(sample);
   };
 
@@ -245,6 +275,26 @@ export default function DataUploader({ onDataLoad }) {
           <strong>JSON:</strong> 数组格式的JSON文件，每个对象代表一行数据
         </p>
       </div>
+
+      {data && (
+        <div className="mt-4 p-3 bg-success-50 dark:bg-success-900/20 rounded-lg">
+          <p className="text-sm text-success-600 dark:text-success-400">
+            ✅ 数据已加载：{data.length - 1} 行 x {data[0]?.length || 0} 列
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {(data[0] || []).slice(0, 5).map((key, index) => (
+              <Badge key={index} variant="flat" size="sm">
+                {key}
+              </Badge>
+            ))}
+            {(data[0]?.length || 0) > 5 && (
+              <Badge variant="flat" size="sm">
+                +{data[0].length - 5}
+              </Badge>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

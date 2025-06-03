@@ -13,34 +13,14 @@ import {
   Chip,
   Tab,
   Tabs,
-  Input,
-  Select,
-  SelectItem,
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  useDisclosure,
-  Table,
-  TableHeader,
-  TableColumn,
-  TableBody,
-  TableRow,
-  TableCell,
 } from "@heroui/react";
 import {
   BarChart3,
-  Calendar,
   Crown,
-  Eye,
-  Search,
-  Share2,
-  Trash2,
   TrendingUp,
-  User,
   Zap,
-  CreditCard,
+  MessageSquare,
+  Calendar,
   Settings,
 } from "lucide-react";
 
@@ -48,14 +28,9 @@ export default function Dashboard() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [charts, setCharts] = useState([]);
+  const [chatSessions, setChatSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
   const [usageStats, setUsageStats] = useState(null);
-
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const [selectedChart, setSelectedChart] = useState(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -69,75 +44,58 @@ export default function Dashboard() {
     try {
       setLoading(true);
 
-      // 获取图表列表
-      const chartsRes = await fetch("/api/charts");
-      if (chartsRes.ok) {
-        const chartsData = await chartsRes.json();
-        setCharts(chartsData.charts);
+      // 获取对话会话列表
+      const sessionsRes = await fetch("/api/chat/sessions");
+      if (sessionsRes.ok) {
+        const sessionsData = await sessionsRes.json();
+        setChatSessions(sessionsData.data || []);
       }
 
-      // 获取使用统计
+      // 获取用户统计信息
+      const statsRes = await fetch("/api/user/stats");
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        if (statsData.success) {
+          setUsageStats({
+            current: statsData.data.subscription.current,
+            limit: statsData.data.subscription.monthlyLimit,
+            plan: statsData.data.subscription.plan,
+            ...statsData.data.subscription,
+          });
+        }
+      } else {
+        // 如果统计API失败，使用session数据作为后备
+        setUsageStats({
+          current: session?.user?.usageCount || 0,
+          limit: session?.user?.subscription?.monthlyLimit || 5,
+          plan: session?.user?.subscription?.plan || "FREE",
+        });
+      }
+    } catch (error) {
+      console.error("获取仪表板数据失败:", error);
+      // 使用session数据作为后备
       setUsageStats({
         current: session?.user?.usageCount || 0,
         limit: session?.user?.subscription?.monthlyLimit || 5,
         plan: session?.user?.subscription?.plan || "FREE",
       });
-    } catch (error) {
-      console.error("获取仪表板数据失败:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDeleteChart = async (chartId) => {
-    if (!confirm("确定要删除这个图表吗？")) return;
-
-    try {
-      const res = await fetch(`/api/charts/${chartId}`, {
-        method: "DELETE",
-      });
-
-      if (res.ok) {
-        setCharts(charts.filter((chart) => chart.id !== chartId));
-      }
-    } catch (error) {
-      console.error("删除图表失败:", error);
-    }
+  // 计算统计数据
+  const stats = {
+    totalSessions: chatSessions.length,
+    sessionsWithCharts: chatSessions.filter((session) => session.hasCharts)
+      .length,
+    recentSessions: chatSessions.filter((session) => {
+      const sessionDate = new Date(session.updatedAt);
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      return sessionDate > weekAgo;
+    }).length,
   };
-
-  const handleShareChart = async (chart) => {
-    setSelectedChart(chart);
-    onOpen();
-  };
-
-  const toggleChartVisibility = async (chartId, isPublic) => {
-    try {
-      const res = await fetch("/api/charts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chartId, isPublic }),
-      });
-
-      if (res.ok) {
-        fetchDashboardData();
-      }
-    } catch (error) {
-      console.error("更新分享设置失败:", error);
-    }
-  };
-
-  const filteredCharts = charts.filter((chart) => {
-    const matchesSearch =
-      chart.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      chart.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      !selectedCategory || chart.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
-
-  const categories = [
-    ...new Set(charts.map((chart) => chart.category).filter(Boolean)),
-  ];
 
   if (status === "loading" || loading) {
     return (
@@ -173,7 +131,7 @@ export default function Dashboard() {
               <Zap className="w-5 h-5 text-blue-600" />
               <div className="flex flex-col">
                 <p className="text-md font-semibold">本月使用情况</p>
-                <p className="text-small text-default-500">图表生成次数</p>
+                <p className="text-small text-default-500">AI分析次数</p>
               </div>
             </CardHeader>
             <CardBody>
@@ -211,21 +169,24 @@ export default function Dashboard() {
             </CardBody>
           </Card>
 
-          {/* 图表总数 */}
+          {/* 对话会话统计 */}
           <Card>
             <CardHeader className="flex gap-3">
-              <BarChart3 className="w-5 h-5 text-green-600" />
+              <MessageSquare className="w-5 h-5 text-green-600" />
               <div className="flex flex-col">
-                <p className="text-md font-semibold">我的图表</p>
-                <p className="text-small text-default-500">已创建的图表数量</p>
+                <p className="text-md font-semibold">对话会话</p>
+                <p className="text-small text-default-500">总会话数量</p>
               </div>
             </CardHeader>
             <CardBody>
               <div className="flex justify-between items-center">
                 <span className="text-2xl font-bold text-green-600">
-                  {charts.length}
+                  {stats.totalSessions}
                 </span>
                 <TrendingUp className="w-8 h-8 text-green-600" />
+              </div>
+              <div className="mt-2 text-sm text-gray-600">
+                包含图表: {stats.sessionsWithCharts} 个
               </div>
             </CardBody>
           </Card>
@@ -269,192 +230,130 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* 图表管理 */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center w-full">
-              <h2 className="text-xl font-semibold">我的图表</h2>
+        {/* 快速操作 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <Card>
+            <CardHeader>
+              <h3 className="text-lg font-semibold">快速开始</h3>
+            </CardHeader>
+            <CardBody className="space-y-4">
               <Button
                 color="primary"
-                onPress={() => router.push("/")}
-                startContent={<BarChart3 className="w-4 h-4" />}
+                size="lg"
+                className="w-full"
+                startContent={<MessageSquare className="w-5 h-5" />}
+                onPress={() => router.push("/chat")}
               >
-                创建新图表
+                开始新的数据分析对话
               </Button>
-            </div>
+              <Button
+                variant="flat"
+                size="lg"
+                className="w-full"
+                startContent={<Settings className="w-5 h-5" />}
+                onPress={() => router.push("/settings")}
+              >
+                账户设置
+              </Button>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <h3 className="text-lg font-semibold">最近活动</h3>
+            </CardHeader>
+            <CardBody>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">本周新会话</span>
+                  <Badge color="primary" variant="flat">
+                    {stats.recentSessions}
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">生成图表会话</span>
+                  <Badge color="success" variant="flat">
+                    {stats.sessionsWithCharts}
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">总使用次数</span>
+                  <Badge color="secondary" variant="flat">
+                    {usageStats?.current || 0}
+                  </Badge>
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+
+        {/* 最近的对话会话 */}
+        <Card>
+          <CardHeader>
+            <h3 className="text-lg font-semibold">最近的对话会话</h3>
           </CardHeader>
           <CardBody>
-            {/* 筛选和搜索 */}
-            <div className="flex gap-4 mb-6">
-              <Input
-                placeholder="搜索图表标题或描述..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                startContent={<Search className="w-4 h-4" />}
-                className="flex-1"
-              />
-              <Select
-                placeholder="选择分类"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-48"
-              >
-                <SelectItem key="" value="">
-                  全部分类
-                </SelectItem>
-                {categories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
-
-            {/* 图表表格 */}
-            <Table aria-label="图表列表">
-              <TableHeader>
-                <TableColumn>标题</TableColumn>
-                <TableColumn>类型</TableColumn>
-                <TableColumn>状态</TableColumn>
-                <TableColumn>浏览量</TableColumn>
-                <TableColumn>创建时间</TableColumn>
-                <TableColumn>操作</TableColumn>
-              </TableHeader>
-              <TableBody>
-                {filteredCharts.map((chart) => (
-                  <TableRow key={chart.id}>
-                    <TableCell>
+            {chatSessions.length === 0 ? (
+              <div className="text-center py-8">
+                <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-500 mb-2">
+                  还没有对话会话
+                </h3>
+                <p className="text-gray-400 mb-4">
+                  开始你的第一个数据分析对话吧！
+                </p>
+                <Button
+                  color="primary"
+                  onPress={() => router.push("/chat")}
+                  startContent={<MessageSquare className="w-4 h-4" />}
+                >
+                  开始对话
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {chatSessions.slice(0, 5).map((session) => (
+                  <div
+                    key={session.id}
+                    className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                    onClick={() => router.push(`/chat?session=${session.id}`)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MessageSquare className="w-5 h-5 text-blue-600" />
                       <div>
-                        <p className="font-medium">{chart.title}</p>
-                        <p className="text-sm text-gray-500 truncate max-w-xs">
-                          {chart.description}
+                        <p className="font-medium">{session.title}</p>
+                        <p className="text-sm text-gray-500">
+                          {session.lastMessage || "暂无消息"}
                         </p>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Chip size="sm" variant="flat" color="primary">
-                        {chart.chartType}
-                      </Chip>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        size="sm"
-                        variant="flat"
-                        color={chart.isPublic ? "success" : "default"}
-                      >
-                        {chart.isPublic ? "公开" : "私有"}
-                      </Chip>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Eye className="w-4 h-4 text-gray-400" />
-                        {chart.viewCount}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {new Date(chart.createdAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="light"
-                          onPress={() => handleShareChart(chart)}
-                        >
-                          <Share2 className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="light"
-                          color="danger"
-                          onPress={() => handleDeleteChart(chart.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {session.hasCharts && (
+                        <Badge color="success" variant="flat" size="sm">
+                          包含图表
+                        </Badge>
+                      )}
+                      <span className="text-xs text-gray-400">
+                        {new Date(session.updatedAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
-
-            {filteredCharts.length === 0 && (
-              <div className="text-center py-12">
-                <BarChart3 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 mb-4">
-                  {searchTerm || selectedCategory
-                    ? "没有找到匹配的图表"
-                    : "还没有创建任何图表"}
-                </p>
-                <Button color="primary" onPress={() => router.push("/")}>
-                  创建第一个图表
-                </Button>
+                {chatSessions.length > 5 && (
+                  <div className="text-center pt-4">
+                    <Button
+                      variant="flat"
+                      size="sm"
+                      onPress={() => router.push("/chat")}
+                    >
+                      查看所有会话
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </CardBody>
         </Card>
-
-        {/* 分享模态框 */}
-        <Modal isOpen={isOpen} onClose={onClose}>
-          <ModalContent>
-            <ModalHeader>分享图表</ModalHeader>
-            <ModalBody>
-              <p className="mb-4">设置图表的分享权限：</p>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 border rounded-lg">
-                  <div>
-                    <p className="font-medium">公开分享</p>
-                    <p className="text-sm text-gray-500">
-                      任何人都可以通过链接查看此图表
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    color={selectedChart?.isPublic ? "danger" : "primary"}
-                    onPress={() => {
-                      if (selectedChart) {
-                        toggleChartVisibility(
-                          selectedChart.id,
-                          !selectedChart.isPublic
-                        );
-                        onClose();
-                      }
-                    }}
-                  >
-                    {selectedChart?.isPublic ? "设为私有" : "设为公开"}
-                  </Button>
-                </div>
-                {selectedChart?.isPublic && selectedChart?.shareToken && (
-                  <div className="p-3 bg-gray-100 rounded-lg">
-                    <p className="text-sm font-medium mb-2">分享链接：</p>
-                    <Input
-                      value={`${window.location.origin}/share/${selectedChart.shareToken}`}
-                      readOnly
-                      endContent={
-                        <Button
-                          size="sm"
-                          variant="light"
-                          onPress={() => {
-                            navigator.clipboard.writeText(
-                              `${window.location.origin}/share/${selectedChart.shareToken}`
-                            );
-                          }}
-                        >
-                          复制
-                        </Button>
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-            </ModalBody>
-            <ModalFooter>
-              <Button variant="light" onPress={onClose}>
-                关闭
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
       </div>
     </div>
   );

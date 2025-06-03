@@ -9,8 +9,8 @@ dependencies:
     specifier: 2.8.0-beta.6
     version: 2.8.0-beta.6(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)(tailwindcss@4.1.8)
   '@heroui/theme':
-    specifier: ^2.4.15
-    version: 2.4.15(tailwindcss@4.1.8)
+    specifier: ^2.4.16
+    version: 2.4.16(tailwindcss@4.1.8)
   '@prisma/client':
     specifier: ^6.8.2
     version: 6.8.2(prisma@6.8.2)(typescript@5.8.3)
@@ -41,9 +41,6 @@ dependencies:
   next-auth:
     specifier: ^4.24.8
     version: 4.24.11(next@15.3.2)(react-dom@19.1.0)(react@19.1.0)
-  next-themes:
-    specifier: ^0.4.6
-    version: 0.4.6(react-dom@19.1.0)(react@19.1.0)
   papaparse:
     specifier: ^5.5.3
     version: 5.5.3
@@ -258,7 +255,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-accordion': 2.2.12-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/button': 3.13.1(react-dom@19.1.0)(react@19.1.0)
@@ -285,7 +282,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/utils': 3.29.0(react-dom@19.1.0)(react@19.1.0)
       '@react-stately/utils': 3.10.6(react@19.1.0)
@@ -303,7 +300,7 @@ packages:
     dependencies:
       '@heroui/react-rsc-utils': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/utils': 3.29.0(react-dom@19.1.0)(react@19.1.0)
       '@react-stately/collections': 3.12.4(react@19.1.0)
       '@react-stately/overlays': 3.6.16(react@19.1.0)
@@ -336,7 +333,7 @@ packages:
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
       '@heroui/spinner': 2.2.17-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
@@ -366,7 +363,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-image': 2.1.10-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -386,7 +383,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
@@ -403,7 +400,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/breadcrumbs': 3.5.24(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -427,7 +424,7 @@ packages:
       '@heroui/ripple': 2.2.15-beta.2(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
       '@heroui/spinner': 2.2.17-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/button': 3.13.1(react-dom@19.1.0)(react@19.1.0)
@@ -456,7 +453,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@internationalized/date': 3.8.1
@@ -490,7 +487,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/ripple': 2.2.15-beta.2(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/button': 3.13.1(react-dom@19.1.0)(react@19.1.0)
@@ -514,7 +511,7 @@ packages:
       '@heroui/form': 2.1.19-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-callback-ref': 2.1.8-beta.0(react@19.1.0)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
@@ -542,7 +539,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/interactions': 3.25.1(react-dom@19.1.0)(react@19.1.0)
@@ -578,7 +575,7 @@ packages:
       '@heroui/form': 2.1.19-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@internationalized/date': 3.8.1
       '@react-aria/datepicker': 3.14.3(react-dom@19.1.0)(react@19.1.0)
@@ -609,7 +606,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@internationalized/date': 3.8.1
       '@react-aria/datepicker': 3.14.3(react-dom@19.1.0)(react@19.1.0)
@@ -661,7 +658,7 @@ packages:
       '@heroui/modal': 2.2.17-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
@@ -683,7 +680,7 @@ packages:
       '@heroui/popover': 2.3.20-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/menu': 3.18.3(react-dom@19.1.0)(react@19.1.0)
@@ -705,7 +702,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/utils': 3.29.0(react-dom@19.1.0)(react@19.1.0)
       '@react-stately/form': 3.1.4(react@19.1.0)
@@ -723,7 +720,7 @@ packages:
       react-dom: '>=18 || >=19.0.0-rc.0'
     dependencies:
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-measure': 2.1.8-beta.0(react@19.1.0)
       framer-motion: 12.15.0(react-dom@19.1.0)(react@19.1.0)
       react: 19.1.0
@@ -742,7 +739,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-image': 2.1.10-beta.0(react@19.1.0)
       react: 19.1.0
@@ -760,7 +757,7 @@ packages:
       '@heroui/form': 2.1.19-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/form': 3.0.16(react-dom@19.1.0)(react@19.1.0)
@@ -785,7 +782,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -829,7 +826,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-link': 2.2.15-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -852,7 +849,7 @@ packages:
       '@heroui/divider': 2.2.14-beta.3(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-is-mobile': 2.2.10-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -881,7 +878,7 @@ packages:
       '@heroui/divider': 2.2.14-beta.3(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-is-mobile': 2.2.10-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -912,7 +909,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-aria-modal-overlay': 2.2.13-beta.1(react-dom@19.1.0)(react@19.1.0)
@@ -943,7 +940,7 @@ packages:
       '@heroui/framer-utils': 2.1.16-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-scroll-position': 2.1.8-beta.0(react@19.1.0)
       '@react-aria/button': 3.13.1(react-dom@19.1.0)(react@19.1.0)
@@ -971,7 +968,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -1001,7 +998,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-intersection-observer': 2.2.12-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-pagination': 2.2.13-beta.1(react-dom@19.1.0)(react@19.1.0)
@@ -1029,7 +1026,7 @@ packages:
       '@heroui/framer-utils': 2.1.16-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-aria-overlay': 2.0.1-beta.0(react-dom@19.1.0)(react@19.1.0)
@@ -1057,7 +1054,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-is-mounted': 2.1.8-beta.0(react@19.1.0)
       '@react-aria/i18n': 3.12.9(react-dom@19.1.0)(react@19.1.0)
@@ -1079,7 +1076,7 @@ packages:
       '@heroui/form': 2.1.19-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/interactions': 3.25.1(react-dom@19.1.0)(react@19.1.0)
@@ -1160,7 +1157,7 @@ packages:
       '@heroui/spacer': 2.2.15-beta.3(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/spinner': 2.2.17-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/switch': 2.2.18-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/table': 2.2.19-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/tabs': 2.2.17-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
@@ -1188,7 +1185,7 @@ packages:
       '@heroui/dom-animation': 2.1.9-beta.0(framer-motion@12.15.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       framer-motion: 12.15.0(react-dom@19.1.0)(react@19.1.0)
       react: 19.1.0
@@ -1205,7 +1202,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-data-scroll-overflow': 2.2.11-beta.0(react@19.1.0)
       react: 19.1.0
@@ -1230,7 +1227,7 @@ packages:
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
       '@heroui/spinner': 2.2.17-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-button': 2.2.14-beta.1(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-aria-multiselect': 2.4.13-beta.1(react-dom@19.1.0)(react@19.1.0)
@@ -1276,7 +1273,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
@@ -1292,7 +1289,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/tooltip': 2.2.17-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -1321,7 +1318,7 @@ packages:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/tooltip': 2.2.17-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-clipboard': 2.1.9-beta.0(react@19.1.0)
@@ -1356,7 +1353,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/system-rsc': 2.3.14-beta.3(@heroui/theme@2.4.16-beta.2)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       react: 19.1.0
@@ -1375,7 +1372,7 @@ packages:
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
@@ -1389,13 +1386,13 @@ packages:
       react-dom: 19.1.0(react@19.1.0)
     dev: false
 
-  /@heroui/system-rsc@2.3.14-beta.3(@heroui/theme@2.4.15)(react@19.1.0):
+  /@heroui/system-rsc@2.3.14-beta.3(@heroui/theme@2.4.16)(react@19.1.0):
     resolution: {integrity: sha512-wYmEKo+57sQ00/4JAlpE3xd9uOHHIQHOKipcCUZ5LOmExnw89CJrPFQgeFp2Kd5/lGgEjq8ZeDiuV4bf0psZOg==}
     peerDependencies:
       '@heroui/theme': '>=2.4.16-beta.0'
       react: '>=18 || >=19.0.0-rc.0'
     dependencies:
-      '@heroui/theme': 2.4.15(tailwindcss@4.1.8)
+      '@heroui/theme': 2.4.16(tailwindcss@4.1.8)
       '@react-types/shared': 3.29.1(react@19.1.0)
       clsx: 1.2.1
       react: 19.1.0
@@ -1413,7 +1410,7 @@ packages:
       react: 19.1.0
     dev: false
 
-  /@heroui/system@2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0):
+  /@heroui/system@2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0):
     resolution: {integrity: sha512-Lo4GcFr9+qxGrBbOdU2sJOL9EQqzE4fWX/YfvZ6If7W//EzxLPDB2kSsfLHbJw9Ga2Jv7TPexOPP9yINZx7Hxg==}
     peerDependencies:
       framer-motion: '>=11.5.6 || >=12.0.0-alpha.1'
@@ -1421,7 +1418,7 @@ packages:
       react-dom: '>=18 || >=19.0.0-rc.0'
     dependencies:
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
-      '@heroui/system-rsc': 2.3.14-beta.3(@heroui/theme@2.4.15)(react@19.1.0)
+      '@heroui/system-rsc': 2.3.14-beta.3(@heroui/theme@2.4.16)(react@19.1.0)
       '@internationalized/date': 3.8.1
       '@react-aria/i18n': 3.12.9(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/overlays': 3.27.1(react-dom@19.1.0)(react@19.1.0)
@@ -1448,7 +1445,7 @@ packages:
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
       '@heroui/spacer': 2.2.15-beta.3(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/interactions': 3.25.1(react-dom@19.1.0)(react@19.1.0)
@@ -1477,7 +1474,7 @@ packages:
       '@heroui/framer-utils': 2.1.16-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-is-mounted': 2.1.8-beta.0(react@19.1.0)
       '@heroui/use-update-effect': 2.1.8-beta.0(react@19.1.0)
@@ -1494,8 +1491,8 @@ packages:
       scroll-into-view-if-needed: 3.0.10
     dev: false
 
-  /@heroui/theme@2.4.15(tailwindcss@4.1.8):
-    resolution: {integrity: sha512-cP1N9Rqj5wzsKLpEzNdJQRjX2g9AuCZbRNaIuIGnztqmmGtP3Yykt1RzeQ4ukCdSDjk/PmV8XneTu8OC8Cs8HA==}
+  /@heroui/theme@2.4.16(tailwindcss@4.1.8):
+    resolution: {integrity: sha512-XWRr1MJNBGIESxOCgPgQMq3gt8VfWoYzDnBpIdIHjSlin+4oK8LRqLsP6CeVTpGSwv6lurQk11jVKY6MTI7JTw==}
     peerDependencies:
       tailwindcss: '>=3.4.0'
     dependencies:
@@ -1539,7 +1536,7 @@ packages:
       '@heroui/shared-icons': 2.1.8-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
       '@heroui/spinner': 2.2.17-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-is-mobile': 2.2.10-beta.0(react@19.1.0)
       '@react-aria/interactions': 3.25.1(react-dom@19.1.0)(react@19.1.0)
@@ -1566,7 +1563,7 @@ packages:
       '@heroui/framer-utils': 2.1.16-beta.3(@heroui/theme@2.4.16-beta.2)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@heroui/use-aria-overlay': 2.0.1-beta.0(react-dom@19.1.0)(react@19.1.0)
       '@heroui/use-safe-layout-effect': 2.1.8-beta.0(react@19.1.0)
@@ -1830,7 +1827,7 @@ packages:
       '@heroui/avatar': 2.2.16-beta.3(@heroui/system@2.4.16-beta.3)(@heroui/theme@2.4.16-beta.2)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/react-utils': 2.1.11-beta.0(react@19.1.0)
       '@heroui/shared-utils': 2.1.10-beta.0
-      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.15)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
+      '@heroui/system': 2.4.16-beta.3(@heroui/theme@2.4.16)(framer-motion@12.15.0)(react-dom@19.1.0)(react@19.1.0)
       '@heroui/theme': 2.4.16-beta.2(tailwindcss@4.1.8)
       '@react-aria/focus': 3.20.3(react-dom@19.1.0)(react@19.1.0)
       '@react-aria/utils': 3.29.0(react-dom@19.1.0)(react@19.1.0)
@@ -5791,16 +5788,6 @@ packages:
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
       uuid: 8.3.2
-    dev: false
-
-  /next-themes@0.4.6(react-dom@19.1.0)(react@19.1.0):
-    resolution: {integrity: sha512-pZvgD5L0IEvX5/9GWyHMf3m8BKiVQwsCMHfoFosXtXBMnaS0ZnIJ9ST4b4NqLVKDEm8QBxoNNGNaBv2JNF6XNA==}
-    peerDependencies:
-      react: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
-      react-dom: ^16.8 || ^17 || ^18 || ^19 || ^19.0.0-rc
-    dependencies:
-      react: 19.1.0
-      react-dom: 19.1.0(react@19.1.0)
     dev: false
 
   /next@15.3.2(react-dom@19.1.0)(react@19.1.0):

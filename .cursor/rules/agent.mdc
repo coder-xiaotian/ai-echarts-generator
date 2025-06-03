@@ -4,4 +4,6 @@ globs:
 alwaysApply: false
 ---
 + 项目使用pnpm做包管理
-+ node使用v20.13.1，用nvm管理
++ 执行node命令前先nvm use v20.13.1
++ 添加完功能后不需启动服务`npm run dev`
++ 数据库相关的命令`pnpm db:migrate`、`db:generate`、`db:push`
