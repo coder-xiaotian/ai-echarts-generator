@@ -6,11 +6,34 @@ import { Upload, FileText, Table, Database } from "lucide-react";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
 
+// 文件大小限制 (5MB)
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 export default function DataUploader({ onDataLoad }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
+
+  // 格式化文件大小显示
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return "0 B";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  // 检查文件大小
+  const validateFileSize = (file) => {
+    if (file.size > MAX_FILE_SIZE) {
+      throw new Error(
+        `文件大小超出限制。文件大小: ${formatFileSize(
+          file.size
+        )}，最大允许: ${formatFileSize(MAX_FILE_SIZE)}`
+      );
+    }
+  };
 
   const parseCSV = (file) => {
     return new Promise((resolve, reject) => {
@@ -99,6 +122,8 @@ export default function DataUploader({ onDataLoad }) {
       setError(null);
 
       try {
+        validateFileSize(file);
+
         let data;
         const fileExtension = file.name.split(".").pop().toLowerCase();
 
@@ -126,7 +151,17 @@ export default function DataUploader({ onDataLoad }) {
         // 转换为二维数组格式
         const matrixData = convertToMatrix(data);
         setData(matrixData);
-        onDataLoad(matrixData);
+
+        // 转换为Data URL (Base64)
+        const jsonString = JSON.stringify(matrixData);
+        const base64 = btoa(unescape(encodeURIComponent(jsonString)));
+        const dataURL = `data:application/json;base64,${base64}`;
+
+        onDataLoad({
+          name: file.name,
+          contentType: "application/json",
+          url: dataURL,
+        });
       } catch (error) {
         setError(error.message);
       } finally {
@@ -180,7 +215,17 @@ export default function DataUploader({ onDataLoad }) {
       ["6月", 28000, 10500],
     ];
     setData(sample);
-    onDataLoad(sample);
+
+    // 转换为Data URL (Base64)
+    const jsonString = JSON.stringify(sample);
+    const base64 = btoa(unescape(encodeURIComponent(jsonString)));
+    const dataURL = `data:application/json;base64,${base64}`;
+
+    onDataLoad({
+      name: "示例数据.json",
+      contentType: "application/json",
+      url: dataURL,
+    });
   };
 
   return (

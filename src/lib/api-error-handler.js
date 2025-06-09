@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
+import ApiResponse from "@/app/api/_utils/response";
 
 // 自定义错误类
 export class APIError extends Error {
@@ -43,16 +43,8 @@ export class ForbiddenError extends APIError {
 }
 
 // 统一响应格式函数
-function createErrorResponse(message, status, code = null) {
-  return NextResponse.json(
-    {
-      success: false,
-      message,
-      ...(code && { code }),
-      timestamp: new Date().toISOString(),
-    },
-    { status }
-  );
+function createErrorResponse(message) {
+  return ApiResponse.error(message);
 }
 
 // 错误日志记录函数

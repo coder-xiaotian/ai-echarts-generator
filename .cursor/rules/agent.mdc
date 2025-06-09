@@ -3,7 +3,7 @@ description: agent执行命令行的规则
 globs: 
 alwaysApply: false
 ---
++ !!!执行node命令和pnpm命令前先运行`nvm use v20.13.1`命令
 + 项目使用pnpm做包管理
-+ 执行node命令前先nvm use v20.13.1
 + 添加完功能后不需启动服务`npm run dev`
-+ 数据库相关的命令`pnpm db:migrate`、`db:generate`、`db:push`
++ 改了schema.prisma文件后运行`db:generate`和`pnpm db:migrate`命令

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
@@ -19,16 +19,33 @@ import {
   Trash2,
   Brain,
 } from "lucide-react";
+import useQuery from "@/app/_hooks/useQuery";
+import { useMutation } from "@tanstack/react-query";
+import request from "@/app/api/_utils/client-request";
 
 export default function ChatSidebar({ currentSessionId, className = "" }) {
   const { data: session } = useSession();
   const router = useRouter();
-  const [chats, setChats] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    loadChats();
-  }, []);
+  // 使用react-query hooks
+  const {
+    data: chats,
+    isLoading,
+    error: sessionError,
+    refetch: refetchSessions,
+  } = useQuery("/conversations", {
+    initialData: [],
+  });
+
+  const { mutateAsync: deleteSession, isPending: isDeleteing } = useMutation({
+    mutationFn(sessionId) {
+      return request.delete(`/conversations/${sessionId}`);
+    },
+    onSuccess() {
+      handleNewChat();
+      refetchSessions();
+    },
+  });
 
   // 监听URL参数变化，当会话切换时可能需要刷新列表
   useEffect(() => {
@@ -37,25 +54,9 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
       currentSessionId &&
       !chats.find((chat) => chat.id === currentSessionId)
     ) {
-      loadChats();
+      refetchSessions();
     }
-  }, [currentSessionId, chats]);
-
-  const loadChats = async () => {
-    try {
-      setIsLoading(true);
-      const response = await fetch("/api/chat/sessions");
-      const result = await response.json();
-
-      if (result.success) {
-        setChats(result.data);
-      }
-    } catch (error) {
-      console.error("加载聊天记录失败:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  }, [currentSessionId, chats, refetchSessions]);
 
   const handleNewChat = () => {
     router.push("/chat");
@@ -69,28 +70,7 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
   const handleDeleteChat = async (chatId) => {
     if (!confirm("确定要删除这个对话吗？删除后无法恢复。")) return;
 
-    try {
-      const response = await fetch(`/api/chat/sessions/${chatId}`, {
-        method: "DELETE",
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // 从列表中移除删除的会话
-        setChats((prev) => prev.filter((chat) => chat.id !== chatId));
-
-        // 如果删除的是当前会话，返回新对话页面
-        if (currentSessionId === chatId) {
-          router.push("/chat");
-        }
-      } else {
-        alert(`删除失败: ${result.message}`);
-      }
-    } catch (error) {
-      console.error("删除会话失败:", error);
-      alert("删除会话时发生错误，请稍后重试");
-    }
+    await deleteSession(chatId);
   };
 
   const formatTime = (dateString) => {
@@ -148,7 +128,24 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
       </div>
 
       {/* 聊天列表 */}
-      <ScrollShadow className="flex-1 p-2">
+      <ScrollShadow className="grow overflow-y-auto p-2">
+        {sessionError && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-3">
+            <p className="text-red-600 text-xs">
+              ⚠️ 加载失败：{sessionError.message}
+            </p>
+            <Button
+              size="sm"
+              variant="light"
+              color="danger"
+              onPress={() => refetchSessions()}
+              className="mt-2 text-xs"
+            >
+              重试
+            </Button>
+          </div>
+        )}
+
         {isLoading ? (
           <div className="flex justify-center items-center h-32">
             <div className="text-sm text-gray-500">加载中...</div>
@@ -180,9 +177,6 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
                       <h4 className="font-medium text-sm text-gray-900 truncate">
                         {truncateTitle(chat.title || "新对话")}
                       </h4>
-                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                        {chat.lastMessage || "开始新的数据分析对话..."}
-                      </p>
                     </div>
 
                     <div className="flex flex-col items-end gap-1">

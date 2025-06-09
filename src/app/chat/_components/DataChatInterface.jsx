@@ -1,7 +1,5 @@
 "use client";
-
-import { useState, useRef, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Card,
@@ -11,240 +9,130 @@ import {
   Avatar,
   Chip,
   ScrollShadow,
-  Spinner,
   Modal,
   ModalContent,
   ModalHeader,
   ModalBody,
 } from "@heroui/react";
-import { Send, BarChart3, Brain, Upload } from "lucide-react";
+import {
+  Send,
+  BarChart3,
+  Brain,
+  Upload,
+  Zap,
+  Database,
+  User,
+} from "lucide-react";
 import ChartPreview from "../../../components/ChartPreview";
 import DataUploader from "../../../components/DataUploader";
+import Spinner from "@/app/_ui/spinner";
+import useQuery from "@/app/_hooks/useQuery";
+import { useChat } from "@ai-sdk/react";
 
 export default function DataChatInterface() {
-  const { data: session } = useSession();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [currentData, setCurrentData] = useState(null);
   const [showDataUploader, setShowDataUploader] = useState(false);
-  const [isSessionLoading, setIsSessionLoading] = useState(false);
-  const isNewSession = useRef(false);
   const messagesEndRef = useRef(null);
 
+  const [dataFile, setDataFile] = useState(null);
   // 从URL获取当前会话ID
   const currentSessionId = searchParams.get("session");
+  const {
+    data: sessionData,
+    isLoading: isSessionLoading,
+    setData: setSessionData,
+  } = useQuery(`/conversations/${currentSessionId}`, {
+    initialData: initData(),
+    enabled: () => {
+      return !!currentSessionId;
+    },
+  });
+  const {
+    messages,
+    setMessages,
+    input,
+    handleInputChange,
+    handleSubmit,
+    error,
+    status,
+    id,
+  } = useChat({
+    id: currentSessionId,
+    api:
+      "/api/conversations" + (currentSessionId ? `/${currentSessionId}` : ""),
+    sendExtraMessageFields: true,
+    onFinish: () => {
+      if (!currentSessionId) {
+        router.replace(`/chat?session=${id}`);
+      }
+      setMessages((prevMsgs) => {
+        setSessionData((prev) => {
+          return {
+            ...prev,
+            messages: [...prev.messages, ...prevMsgs],
+          };
+        });
+        return [];
+      });
+    },
+  });
+  const displayMessages = useMemo(() => {
+    return [...sessionData.messages, ...messages];
+  }, [sessionData?.messages, messages]);
+  async function handleChartSubmit(e) {
+    handleSubmit(
+      e,
+      dataFile
+        ? {
+            experimental_attachments: [dataFile],
+          }
+        : undefined
+    );
+  }
+
+  function initData() {
+    return {
+      messages: [
+        {
+          id: 1,
+          role: "assistant",
+          parts: [
+            {
+              type: "text",
+              text: "👋 你好！我是你的数据分析助手。上传数据后，你可以用自然语言和我对话，我会帮你分析数据并生成可视化图表。",
+            },
+          ],
+        },
+      ],
+    };
+  }
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [displayMessages]);
 
   // 监听URL中session参数的变化
   useEffect(() => {
-    if (currentSessionId && !isNewSession.current) {
-      loadSessionHistory(currentSessionId);
-    } else if (!currentSessionId) {
+    if (!currentSessionId) {
       // 没有session参数时，重置为新对话
       resetToNewChat();
     }
   }, [currentSessionId]);
 
-  // 初始欢迎消息
-  useEffect(() => {
-    if (messages.length === 0 && !currentSessionId) {
-      setMessages([
-        {
-          id: 1,
-          type: "ai",
-          content:
-            "👋 你好！我是你的数据分析助手。上传数据后，你可以用自然语言和我对话，我会帮你分析数据并生成可视化图表。",
-          timestamp: new Date(),
-        },
-      ]);
-    }
-  }, [messages.length, currentSessionId]);
-
   const resetToNewChat = () => {
-    setCurrentData(null);
-    isNewSession.current = false;
-    setMessages([
-      {
-        id: 1,
-        type: "ai",
-        content:
-          "👋 你好！我是你的数据分析助手。上传数据后，你可以用自然语言和我对话，我会帮你分析数据并生成可视化图表。",
-        timestamp: new Date(),
-      },
-    ]);
+    setSessionData(initData());
   };
 
-  const loadSessionHistory = async (sessionId) => {
-    setIsSessionLoading(true);
-    try {
-      const response = await fetch(`/api/chat/sessions/${sessionId}`);
-      const result = await response.json();
-
-      if (result.success) {
-        // 如果有数据信息，设置当前数据
-        if (result.data.session.dataInfo) {
-          // 这里我们需要重构数据格式，因为只保存了基本信息
-          // 实际应用中可能需要用户重新上传数据或者保存完整数据
-          const dataInfo = result.data.session.dataInfo;
-          setCurrentData(null); // 暂时设为null，提示用户重新上传
-        }
-
-        // 设置消息历史
-        const formattedMessages = result.data.messages.map((msg) => ({
-          id: msg.id,
-          type: msg.type.toLowerCase(),
-          content: msg.content,
-          timestamp: new Date(msg.createdAt),
-          chart: msg.chartConfig,
-        }));
-
-        setMessages(formattedMessages);
-      }
-    } catch (error) {
-      console.error("加载会话历史失败:", error);
-    } finally {
-      setIsSessionLoading(false);
-    }
-  };
-
-  const handleDataUpload = (data) => {
-    setCurrentData(data);
+  const handleDataUpload = (file) => {
+    setDataFile(file);
     setShowDataUploader(false);
-
-    // 添加数据上传成功消息
-    const dataInfo = `✅ 数据已上传成功！共 ${data.length - 1} 行，${
-      data[0].length
-    } 列数据。
-    
-列名：${data[0].join(", ")}
-
-现在你可以：
-• 问我关于数据的任何问题
-• 要求生成特定的图表
-• 让我分析数据趋势
-• 探索数据中的关系`;
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        type: "ai",
-        content: dataInfo,
-        timestamp: new Date(),
-        hasData: true,
-      },
-    ]);
-  };
-
-  const handleSendMessage = async () => {
-    if (!input.trim()) return;
-
-    if (!currentData) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          type: "ai",
-          content: "请先上传数据文件，然后我们就可以开始对话分析了！",
-          timestamp: new Date(),
-        },
-      ]);
-      return;
-    }
-
-    const userMessage = {
-      id: Date.now(),
-      type: "user",
-      content: input,
-      timestamp: new Date(),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
-    setIsLoading(true);
-
-    try {
-      const requestBody = {
-        message: input,
-        data: currentData,
-        conversationHistory: messages.slice(-10), // 保持最近10条消息
-      };
-
-      // 如果有当前sessionId，添加到请求中
-      if (currentSessionId) {
-        requestBody.sessionId = currentSessionId;
-      }
-
-      const response = await fetch("/api/chat/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        // 如果是新会话，直接通过路由跳转到新会话URL
-        if (
-          result.data.sessionId &&
-          !currentSessionId &&
-          result.data.isNewSession
-        ) {
-          // 先添加AI回复到当前消息列表
-          const aiMessage = {
-            id: Date.now() + 1,
-            type: "ai",
-            content: result.data.response,
-            timestamp: new Date(),
-            chart: result.data.chart,
-          };
-          setMessages((prev) => [...prev, aiMessage]);
-
-          // 标记为新会话，避免加载历史记录
-          isNewSession.current = true;
-
-          // 然后跳转到新会话URL，使用replace避免历史记录混乱
-          router.replace(`/chat?session=${result.data.sessionId}`);
-          return;
-        }
-
-        const aiMessage = {
-          id: Date.now() + 1,
-          type: "ai",
-          content: result.data.response,
-          timestamp: new Date(),
-          chart: result.data.chart,
-        };
-        setMessages((prev) => [...prev, aiMessage]);
-      } else {
-        throw new Error(result.message);
-      }
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          type: "ai",
-          content: `抱歉，分析过程中出现了错误：${error.message}`,
-          timestamp: new Date(),
-          isError: true,
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSendMessage();
+      handleChartSubmit(e);
     }
   };
 
@@ -256,107 +144,169 @@ export default function DataChatInterface() {
     "分析各类别之间的相关性",
   ];
 
-  if (isSessionLoading) {
-    return (
-      <div className="flex flex-col h-full justify-center items-center">
-        <Spinner size="lg" />
-        <p className="mt-4 text-gray-500">加载对话历史中...</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col h-full max-h-screen">
+    <Spinner
+      isLoading={isSessionLoading || status === "submitted"}
+      className="grow flex flex-col"
+    >
       {/* 聊天消息区域 */}
-      <ScrollShadow className="flex-1 p-4 space-y-4 overflow-y-auto">
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex ${
-              message.type === "user" ? "justify-end" : "justify-start"
-            }`}
-          >
+      <ScrollShadow className="grow p-4 space-y-4 overflow-y-auto">
+        {!error &&
+          displayMessages.map((message) => (
             <div
-              className={`flex max-w-4xl ${
-                message.type === "user" ? "flex-row-reverse" : "flex-row"
-              } gap-3`}
+              key={message.id}
+              className={`flex ${
+                message.role === "user" ? "justify-end" : "justify-start"
+              }`}
             >
-              <Avatar
-                size="sm"
-                src={message.type === "user" ? session?.user?.image : null}
-                icon={
-                  message.type === "ai" ? <Brain className="w-4 h-4" /> : null
-                }
-                color={message.type === "ai" ? "primary" : "default"}
-                className="flex-shrink-0"
-              />
-
               <div
-                className={`flex flex-col ${
-                  message.type === "user" ? "items-end" : "items-start"
-                } max-w-full`}
+                className={`flex max-w-4xl ${
+                  message.role === "user" ? "flex-row-reverse" : "flex-row"
+                } gap-3`}
               >
-                <Card
-                  className={`${
-                    message.type === "user"
-                      ? "bg-primary-500 text-white"
-                      : message.isError
-                      ? "bg-danger-50 border-danger-200"
-                      : "bg-default-50"
-                  }`}
+                <Avatar
+                  size="sm"
+                  icon={
+                    message.role === "assistant" || message.role === "tool" ? (
+                      <Brain className="w-4 h-4" />
+                    ) : message.role === "user" ? (
+                      <User className="w-4 h-4" />
+                    ) : null
+                  }
+                  color={
+                    message.role === "assistant" || message.role === "tool"
+                      ? "primary"
+                      : message.role === "user"
+                      ? "secondary"
+                      : "default"
+                  }
+                  className="flex-shrink-0"
+                />
+
+                <div
+                  className={`flex flex-col ${
+                    message.role === "user" ? "items-end" : "items-start"
+                  } max-w-full`}
                 >
-                  <CardBody className="p-3">
-                    <pre className="whitespace-pre-wrap font-sans text-sm">
-                      {message.content}
-                    </pre>
-                  </CardBody>
-                </Card>
+                  <Card
+                    className={`${
+                      message.role === "user"
+                        ? "bg-primary-500 text-white"
+                        : "bg-default-50"
+                    }`}
+                  >
+                    <CardBody className="space-y-2">
+                      {message.role === "assistant" &&
+                        (!message.parts || message.parts.length === 0) &&
+                        message.tool_calls && (
+                          <div className="space-y-2">
+                            {message.tool_calls.map((toolCall, index) => {
+                              const getFunctionInfo = (functionName) => {
+                                switch (functionName) {
+                                  case "get_data_summary":
+                                    return {
+                                      name: "数据总结",
+                                      icon: <Database className="w-4 h-4" />,
+                                      description: "分析数据结构和内容",
+                                    };
+                                  case "generateChartOptions":
+                                    return {
+                                      name: "生成图表",
+                                      icon: <BarChart3 className="w-4 h-4" />,
+                                      description: "生成图表配置",
+                                    };
+                                  default:
+                                    return {
+                                      name: functionName,
+                                      icon: <Zap className="w-4 h-4" />,
+                                      description: "执行函数",
+                                    };
+                                }
+                              };
 
-                {/* 图表显示 */}
-                {message.chart && (
-                  <div className="mt-3 w-full">
-                    <Card>
-                      <CardBody className="p-4">
-                        <ChartPreview
-                          option={message.chart.option}
-                          analysis={message.chart.insights}
-                        />
-                      </CardBody>
-                    </Card>
-                  </div>
-                )}
+                              const functionInfo = getFunctionInfo(
+                                toolCall.function.name
+                              );
 
-                <span className="text-xs text-gray-500 mt-1">
-                  {message.timestamp.toLocaleTimeString()}
-                </span>
+                              return (
+                                <div
+                                  key={index}
+                                  className="flex items-center gap-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                                    <div className="text-blue-600 dark:text-blue-400">
+                                      {functionInfo.icon}
+                                    </div>
+                                  </div>
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-blue-700 dark:text-blue-300 font-medium text-sm">
+                                        {functionInfo.name}
+                                      </span>
+                                      {toolCall.function.arguments &&
+                                        toolCall.function.arguments !==
+                                          "{}" && (
+                                          <Chip
+                                            size="sm"
+                                            variant="flat"
+                                            color="primary"
+                                          >
+                                            {(() => {
+                                              try {
+                                                const args = JSON.parse(
+                                                  toolCall.function.arguments
+                                                );
+                                                return (
+                                                  args.query || "处理中..."
+                                                );
+                                              } catch {
+                                                return "处理中...";
+                                              }
+                                            })()}
+                                          </Chip>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                      {functionInfo.description}
+                                    </p>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                      {message.hasChart && (
+                        <ChartPreview option={message.content.option} />
+                      )}
+                      {message.parts && message.parts.length > 0 && (
+                        <pre className="whitespace-pre-wrap font-sans text-sm">
+                          {message.parts
+                            .filter((part) => part.type === "text")
+                            .map((part) => part.text)
+                            .join("")}
+                        </pre>
+                      )}
+                    </CardBody>
+                  </Card>
+                  <span
+                    className="text-xs text-gray-500 mt-1"
+                    suppressHydrationWarning
+                  >
+                    {typeof message.createdAt === "string"
+                      ? new Date(message.createdAt).toLocaleTimeString()
+                      : message.createdAt?.toLocaleTimeString()}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-
-        {isLoading && (
-          <div className="flex justify-start">
-            <div className="flex gap-3">
-              <Avatar
-                size="sm"
-                icon={<Brain className="w-4 h-4" />}
-                color="primary"
-              />
-              <Card className="bg-default-50">
-                <CardBody className="p-3 flex flex-row items-center gap-2">
-                  <Spinner size="sm" />
-                  <span className="text-sm text-gray-600">AI正在分析中...</span>
-                </CardBody>
-              </Card>
-            </div>
-          </div>
-        )}
-
+          ))}
         <div ref={messagesEndRef} />
       </ScrollShadow>
 
       {/* 快速问题建议 */}
-      {currentData && messages.length <= 2 && (
+      {sessionData.rawData && sessionData.messages.length <= 2 && (
         <div className="p-4 border-t">
           <p className="text-sm text-gray-600 mb-2">💡 试试这些问题：</p>
           <div className="flex flex-wrap gap-2">
@@ -366,7 +316,9 @@ export default function DataChatInterface() {
                 size="sm"
                 variant="flat"
                 className="cursor-pointer hover:bg-primary-100"
-                onClick={() => setInput(question)}
+                onPress={() =>
+                  handleInputChange({ target: { value: question } })
+                }
               >
                 {question}
               </Chip>
@@ -378,12 +330,12 @@ export default function DataChatInterface() {
       {/* 输入区域 */}
       <div className="p-4 border-t bg-white">
         <div className="flex gap-2 items-center">
-          {!currentData && (
+          {!sessionData.rawData && (
             <Button
               color="secondary"
               variant="flat"
               startContent={<Upload className="w-4 h-4" />}
-              onClick={() => setShowDataUploader(true)}
+              onPress={() => setShowDataUploader(true)}
               size="sm"
             >
               上传数据
@@ -392,12 +344,13 @@ export default function DataChatInterface() {
 
           <Input
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onChange={handleInputChange}
+            onKeyUp={handleKeyPress}
             placeholder={
-              currentData ? "和数据对话，问我任何问题..." : "请先上传数据文件"
+              sessionData.rawData
+                ? "和数据对话，问我任何问题..."
+                : "请先上传数据文件"
             }
-            disabled={isLoading || !currentData}
             className="flex-1"
             size="sm"
           />
@@ -405,15 +358,15 @@ export default function DataChatInterface() {
           <Button
             color="primary"
             isIconOnly
-            onClick={handleSendMessage}
-            disabled={isLoading || !input.trim() || !currentData}
+            onPress={handleChartSubmit}
+            disabled={!input.trim() || !sessionData.rawData}
             size="sm"
           >
             <Send className="w-4 h-4" />
           </Button>
         </div>
 
-        {currentData && (
+        {sessionData.rawData && (
           <div className="mt-2 flex items-center gap-2">
             <Chip
               size="sm"
@@ -421,17 +374,9 @@ export default function DataChatInterface() {
               variant="flat"
               startContent={<BarChart3 className="w-3 h-3" />}
             >
-              数据已加载: {currentData.length - 1} 行 × {currentData[0].length}{" "}
-              列
+              数据已加载: {sessionData.rawData.length - 1} 行 ×{" "}
+              {sessionData.rawData[0].length} 列
             </Chip>
-            <Button
-              size="sm"
-              variant="light"
-              color="secondary"
-              onClick={() => setCurrentData(null)}
-            >
-              重新上传
-            </Button>
           </div>
         )}
       </div>
@@ -445,7 +390,7 @@ export default function DataChatInterface() {
       >
         <ModalContent>
           {(onClose) => (
-            <>
+            <ModalContent>
               <ModalHeader className="flex flex-col gap-1">
                 上传数据文件
               </ModalHeader>
@@ -455,10 +400,10 @@ export default function DataChatInterface() {
                   onCancel={onClose}
                 />
               </ModalBody>
-            </>
+            </ModalContent>
           )}
         </ModalContent>
       </Modal>
-    </div>
+    </Spinner>
   );
 }

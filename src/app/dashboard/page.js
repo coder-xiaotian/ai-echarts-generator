@@ -45,7 +45,7 @@ export default function Dashboard() {
       setLoading(true);
 
       // 获取对话会话列表
-      const sessionsRes = await fetch("/api/chat/sessions");
+      const sessionsRes = await fetch("/api/conversations");
       if (sessionsRes.ok) {
         const sessionsData = await sessionsRes.json();
         setChatSessions(sessionsData.data || []);
@@ -322,9 +322,6 @@ export default function Dashboard() {
                       <MessageSquare className="w-5 h-5 text-blue-600" />
                       <div>
                         <p className="font-medium">{session.title}</p>
-                        <p className="text-sm text-gray-500">
-                          {session.lastMessage || "暂无消息"}
-                        </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">

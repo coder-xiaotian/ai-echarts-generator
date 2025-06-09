@@ -26,6 +26,7 @@ model User {
   // 关联数据
   apiKeys      ApiKey[]
   chatSessions ChatSession[]
+  dataSets     Data[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -104,16 +105,15 @@ model UsageLog {
 
 // 聊天会话表
 model ChatSession {
-  id     String @id @default(cuid())
+  id     String @id
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  title       String  @default("新的数据分析")
-  lastMessage String?
-  hasCharts   Boolean @default(false)
+  title String @default("新的数据分析")
 
-  // 数据信息
-  dataInfo Json? // 存储数据的基本信息：行数、列数、列名等
+  // 一对一关系到Data表 - 必填
+  dataId String @unique
+  data   Data   @relation(fields: [dataId], references: [id], onDelete: Cascade)
 
   // 关联的消息
   messages ChatMessage[]
@@ -126,28 +126,38 @@ model ChatSession {
 
 // 聊天消息表
 model ChatMessage {
-  id        String      @id @default(cuid())
+  id        String      @id
   sessionId String
   session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
-  type    MessageType @default(USER) // USER, AI
-  content String // 消息内容
-
-  // AI分析结果（仅AI消息有）
-  chartConfig Json? // 生成的图表配置
-  aiInsights  Json? // AI分析洞察
-
-  // 用户意图分析（仅用户消息有）
-  userIntent Json? // 意图分析结果
+  role            RoleType
+  hasChart        Boolean  @default(false)
+  parts           Json // 消息内容
+  toolInvocations Json?
+  reasoning       String?
 
   createdAt DateTime @default(now())
 
   @@map("chat_messages")
 }
 
-enum MessageType {
-  USER
-  AI
+enum RoleType {
+  user
+  assistant
+  tool
+}
+
+model Data {
+  id String @id @default(cuid())
+
+  data        Json
+  chatSession ChatSession?
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@map("data_sets")
 }
 
 enum SubscriptionPlan {
