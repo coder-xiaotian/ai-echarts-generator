@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { z } from "zod";
 import { deepseek } from "@ai-sdk/deepseek";
-import { streamText, tool, appendResponseMessages } from "ai";
+import { streamText, tool, appendResponseMessages, generateObject } from "ai";
 
 export default class DataChatEngine {
   #aiClient;
@@ -16,27 +16,13 @@ export default class DataChatEngine {
     });
     this.#model = deepseek("deepseek-chat");
   }
-
-  async #requestAI(messages, tools, config = {}) {
-    const response = await this.#aiClient.chat.completions.create({
-      messages: messages.map((item) => {
-        item.content = JSON.stringify(item.content);
-        return item;
-      }),
-      model: "deepseek-chat",
-      tools,
-      frequency_penalty: 0,
-      ...config,
-    });
-
-    return response;
-  }
   processQuery(messages, historyMessages, onFinishCb) {
     const result = streamText({
       model: this.#model,
       system: "你是专业的数据分析师，请用中文回答用户问题。",
       messages: historyMessages.concat(messages),
       tools: this.get_tools(),
+      maxSteps: 25,
       onFinish({ response }) {
         onFinishCb(
           appendResponseMessages({
@@ -53,7 +39,7 @@ export default class DataChatEngine {
     return result.toDataStreamResponse();
   }
 
-  #get_data_summary() {
+  async #get_data_summary() {
     const headers = this.data[0];
     const rows = this.data.slice(1);
 
@@ -108,44 +94,33 @@ dataset模式示例：
 }
 `;
 
-    const result = await this.#requestAI(
-      [
-        {
-          role: "system",
-          content: prompt,
-        },
+    const { object: chartConfig } = await generateObject({
+      model: this.#model,
+      system: prompt,
+      messages: [
         {
           role: "user",
           content: query,
         },
       ],
-      undefined,
-      {
-        response_format: { type: "json_object" },
-      }
-    );
-
-    // 解析AI返回的JSON
-    let chartConfig = JSON.parse(result.choices[0]?.message?.content);
+      schema: z.record(z.any()),
+      schemaDescription: "完整的ECharts配置",
+    });
 
     // 注入真实数据到配置中
     if (chartConfig?.dataset) {
       chartConfig.dataset.source = data;
     }
 
-    return JSON.stringify({
-      prompt:
-        '返回JSON：格式是{"content": "解释说明放这里", "option": {option原样输出}}',
-      option: chartConfig,
-    });
+    return chartConfig;
   }
 
   get_tools() {
     return {
-      get_data_summary: tool({
+      getDataSummary: tool({
         description: "获取数据的基本信息和统计摘要，包括行数、列数、列名等",
         parameters: z.object({}),
-        execute: this.#get_data_summary,
+        execute: this.#get_data_summary.bind(this),
       }),
       generateChartOptions: tool({
         description:
@@ -153,7 +128,7 @@ dataset模式示例：
         parameters: z.object({
           query: z.string().describe("用户关于图表的具体需求和问题"),
         }),
-        execute: this.#generateChartOptions,
+        execute: this.#generateChartOptions.bind(this),
       }),
     };
   }

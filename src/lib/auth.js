@@ -3,7 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
 import bcrypt from "bcryptjs";
-import { prisma } from "./db";
+import { prisma } from "../app/api/_utils/db";
 
 export const authOptions = {
   providers: [

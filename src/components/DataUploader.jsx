@@ -13,7 +13,6 @@ export default function DataUploader({ onDataLoad }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [data, setData] = useState(null);
 
   // 格式化文件大小显示
   const formatFileSize = (bytes) => {
@@ -150,18 +149,8 @@ export default function DataUploader({ onDataLoad }) {
 
         // 转换为二维数组格式
         const matrixData = convertToMatrix(data);
-        setData(matrixData);
 
-        // 转换为Data URL (Base64)
-        const jsonString = JSON.stringify(matrixData);
-        const base64 = btoa(unescape(encodeURIComponent(jsonString)));
-        const dataURL = `data:application/json;base64,${base64}`;
-
-        onDataLoad({
-          name: file.name,
-          contentType: "application/json",
-          url: dataURL,
-        });
+        onDataLoad(matrixData);
       } catch (error) {
         setError(error.message);
       } finally {
@@ -214,7 +203,6 @@ export default function DataUploader({ onDataLoad }) {
       ["5月", 25000, 9000],
       ["6月", 28000, 10500],
     ];
-    setData(sample);
 
     // 转换为Data URL (Base64)
     const jsonString = JSON.stringify(sample);
@@ -320,26 +308,6 @@ export default function DataUploader({ onDataLoad }) {
           <strong>JSON:</strong> 数组格式的JSON文件，每个对象代表一行数据
         </p>
       </div>
-
-      {data && (
-        <div className="mt-4 p-3 bg-success-50 dark:bg-success-900/20 rounded-lg">
-          <p className="text-sm text-success-600 dark:text-success-400">
-            ✅ 数据已加载：{data.length - 1} 行 x {data[0]?.length || 0} 列
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {(data[0] || []).slice(0, 5).map((key, index) => (
-              <Badge key={index} variant="flat" size="sm">
-                {key}
-              </Badge>
-            ))}
-            {(data[0]?.length || 0) > 5 && (
-              <Badge variant="flat" size="sm">
-                +{data[0].length - 5}
-              </Badge>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

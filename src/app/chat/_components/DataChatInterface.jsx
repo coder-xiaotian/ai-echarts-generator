@@ -14,28 +14,19 @@ import {
   ModalHeader,
   ModalBody,
 } from "@heroui/react";
-import {
-  Send,
-  BarChart3,
-  Brain,
-  Upload,
-  Zap,
-  Database,
-  User,
-} from "lucide-react";
+import { Send, BarChart3, Brain, Upload, Zap, User } from "lucide-react";
 import ChartPreview from "../../../components/ChartPreview";
 import DataUploader from "../../../components/DataUploader";
 import Spinner from "@/app/_ui/spinner";
 import useQuery from "@/app/_hooks/useQuery";
 import { useChat } from "@ai-sdk/react";
+import classNames from "classnames";
 
 export default function DataChatInterface() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [showDataUploader, setShowDataUploader] = useState(false);
   const messagesEndRef = useRef(null);
-
-  const [dataFile, setDataFile] = useState(null);
   // 从URL获取当前会话ID
   const currentSessionId = searchParams.get("session");
   const {
@@ -77,19 +68,28 @@ export default function DataChatInterface() {
       });
     },
   });
-  const displayMessages = useMemo(() => {
-    return [...sessionData.messages, ...messages];
-  }, [sessionData?.messages, messages]);
-  async function handleChartSubmit(e) {
+  const isConversationLoading = useMemo(() => {
+    return status === "submitted" || status === "streaming";
+  }, [status]);
+  function handleConversationSubmit(e) {
     handleSubmit(
       e,
-      dataFile
+      !currentSessionId
         ? {
-            experimental_attachments: [dataFile],
+            experimental_attachments: [
+              {
+                name: "data",
+                contentType: "application/json",
+                data: sessionData.data,
+              },
+            ],
           }
         : undefined
     );
   }
+  const displayMessages = useMemo(() => {
+    return [...sessionData.messages, ...messages];
+  }, [sessionData?.messages, messages]);
 
   function initData() {
     return {
@@ -124,15 +124,22 @@ export default function DataChatInterface() {
     setSessionData(initData());
   };
 
-  const handleDataUpload = (file) => {
-    setDataFile(file);
+  async function handleDataUpload(data) {
+    // const id = await uploadData(data);
+    setSessionData((prev) => {
+      return {
+        ...prev,
+        dataId: id,
+        data,
+      };
+    });
     setShowDataUploader(false);
-  };
+  }
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleChartSubmit(e);
+      handleConversationSubmit(e);
     }
   };
 
@@ -143,18 +150,16 @@ export default function DataChatInterface() {
     "创建一个显示占比的饼图",
     "分析各类别之间的相关性",
   ];
+  console.log("mm: ", messages);
 
   return (
-    <Spinner
-      isLoading={isSessionLoading || status === "submitted"}
-      className="grow flex flex-col"
-    >
+    <Spinner isLoading={isSessionLoading} className="grow flex flex-col">
       {/* 聊天消息区域 */}
       <ScrollShadow className="grow p-4 space-y-4 overflow-y-auto">
         {!error &&
-          displayMessages.map((message) => (
+          displayMessages.map((message, index) => (
             <div
-              key={message.id}
+              key={message.id ?? index}
               className={`flex ${
                 message.role === "user" ? "justify-end" : "justify-start"
               }`}
@@ -167,14 +172,14 @@ export default function DataChatInterface() {
                 <Avatar
                   size="sm"
                   icon={
-                    message.role === "assistant" || message.role === "tool" ? (
+                    message.role === "assistant" ? (
                       <Brain className="w-4 h-4" />
                     ) : message.role === "user" ? (
                       <User className="w-4 h-4" />
                     ) : null
                   }
                   color={
-                    message.role === "assistant" || message.role === "tool"
+                    message.role === "assistant"
                       ? "primary"
                       : message.role === "user"
                       ? "secondary"
@@ -184,112 +189,103 @@ export default function DataChatInterface() {
                 />
 
                 <div
-                  className={`flex flex-col ${
+                  className={`flex flex-col space-y-2 ${
                     message.role === "user" ? "items-end" : "items-start"
                   } max-w-full`}
                 >
-                  <Card
-                    className={`${
-                      message.role === "user"
-                        ? "bg-primary-500 text-white"
-                        : "bg-default-50"
-                    }`}
-                  >
-                    <CardBody className="space-y-2">
-                      {message.role === "assistant" &&
-                        (!message.parts || message.parts.length === 0) &&
-                        message.tool_calls && (
-                          <div className="space-y-2">
-                            {message.tool_calls.map((toolCall, index) => {
-                              const getFunctionInfo = (functionName) => {
-                                switch (functionName) {
-                                  case "get_data_summary":
-                                    return {
-                                      name: "数据总结",
-                                      icon: <Database className="w-4 h-4" />,
-                                      description: "分析数据结构和内容",
-                                    };
-                                  case "generateChartOptions":
-                                    return {
-                                      name: "生成图表",
-                                      icon: <BarChart3 className="w-4 h-4" />,
-                                      description: "生成图表配置",
-                                    };
-                                  default:
-                                    return {
-                                      name: functionName,
-                                      icon: <Zap className="w-4 h-4" />,
-                                      description: "执行函数",
-                                    };
-                                }
-                              };
-
-                              const functionInfo = getFunctionInfo(
-                                toolCall.function.name
-                              );
-
-                              return (
+                  {message.parts
+                    .filter(
+                      (part, index) =>
+                        part.type !== "step-start" ||
+                        index === message.parts.length - 1
+                    )
+                    .map((part, index) => {
+                      const isInProgress =
+                        part.toolInvocation?.state !== "result";
+                      const isChart =
+                        part.toolInvocation?.toolName ===
+                        "generateChartOptions";
+                      return (
+                        <Card key={index}>
+                          <CardBody
+                            className={classNames(
+                              "space-y-2",
+                              {
+                                "w-4xl !p-0": !isInProgress && isChart,
+                              },
+                              message.role === "user"
+                                ? "bg-primary-500 text-white"
+                                : "bg-default-50"
+                            )}
+                          >
+                            {part.type === "text" && (
+                              <pre
+                                key={index}
+                                className="whitespace-pre-wrap font-sans text-sm"
+                              >
+                                {part.text}
+                              </pre>
+                            )}
+                            {part.type === "tool-invocation" &&
+                              part.toolInvocation.toolName !==
+                                "generateChartOptions" && (
                                 <div
                                   key={index}
-                                  className="flex items-center gap-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+                                  className="flex justify-center items-center space-x-2"
                                 >
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-                                    <div className="text-blue-600 dark:text-blue-400">
-                                      {functionInfo.icon}
-                                    </div>
-                                  </div>
-                                  <div className="flex-1">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-blue-700 dark:text-blue-300 font-medium text-sm">
-                                        {functionInfo.name}
-                                      </span>
-                                      {toolCall.function.arguments &&
-                                        toolCall.function.arguments !==
-                                          "{}" && (
-                                          <Chip
-                                            size="sm"
-                                            variant="flat"
-                                            color="primary"
-                                          >
-                                            {(() => {
-                                              try {
-                                                const args = JSON.parse(
-                                                  toolCall.function.arguments
-                                                );
-                                                return (
-                                                  args.query || "处理中..."
-                                                );
-                                              } catch {
-                                                return "处理中...";
-                                              }
-                                            })()}
-                                          </Chip>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                      {functionInfo.description}
-                                    </p>
-                                  </div>
+                                  <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                  <span
+                                    className={`text-blue-700 dark:text-blue-300 font-medium text-sm ${
+                                      isInProgress
+                                        ? "bg-gradient-to-r from-blue-200 via-purple-600 to-blue-700 bg-[length:200%_100%] bg-clip-text text-transparent animate-[gradient_2s_ease-in-out_infinite]"
+                                        : ""
+                                    }`}
+                                  >
+                                    {part.toolInvocation.toolName || "执行工具"}
+                                  </span>
+                                  <span className="text-xs text-gray-500">
+                                    {isInProgress ? "调用中..." : "已完成"}
+                                  </span>
                                 </div>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                      {message.hasChart && (
-                        <ChartPreview option={message.content.option} />
-                      )}
-                      {message.parts && message.parts.length > 0 && (
-                        <pre className="whitespace-pre-wrap font-sans text-sm">
-                          {message.parts
-                            .filter((part) => part.type === "text")
-                            .map((part) => part.text)
-                            .join("")}
-                        </pre>
-                      )}
-                    </CardBody>
-                  </Card>
+                              )}
+                            {part.type === "tool-invocation" &&
+                              isChart &&
+                              (isInProgress ? (
+                                <div
+                                  key={index}
+                                  className="flex justify-center items-center space-x-2"
+                                >
+                                  <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                  <span
+                                    className="font-medium text-sm bg-gradient-to-r from-blue-200 
+                                      via-purple-600 to-blue-700 bg-[length:200%_100%] bg-clip-text
+                                      text-transparent animate-[gradient_2s_ease-in-out_infinite]"
+                                  >
+                                    生成图表中...
+                                  </span>
+                                </div>
+                              ) : (
+                                <ChartPreview
+                                  option={part.toolInvocation.result}
+                                />
+                              ))}
+                            {part.type === "step-start" && (
+                              <div className="flex space-x-1 ">
+                                <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></div>
+                                <div
+                                  className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"
+                                  style={{ animationDelay: "0.1s" }}
+                                ></div>
+                                <div
+                                  className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"
+                                  style={{ animationDelay: "0.2s" }}
+                                ></div>
+                              </div>
+                            )}
+                          </CardBody>
+                        </Card>
+                      );
+                    })}
                   <span
                     className="text-xs text-gray-500 mt-1"
                     suppressHydrationWarning
@@ -306,7 +302,7 @@ export default function DataChatInterface() {
       </ScrollShadow>
 
       {/* 快速问题建议 */}
-      {sessionData.rawData && sessionData.messages.length <= 2 && (
+      {sessionData.data && sessionData.messages.length <= 2 && (
         <div className="p-4 border-t">
           <p className="text-sm text-gray-600 mb-2">💡 试试这些问题：</p>
           <div className="flex flex-wrap gap-2">
@@ -316,7 +312,7 @@ export default function DataChatInterface() {
                 size="sm"
                 variant="flat"
                 className="cursor-pointer hover:bg-primary-100"
-                onPress={() =>
+                onClick={() =>
                   handleInputChange({ target: { value: question } })
                 }
               >
@@ -330,7 +326,7 @@ export default function DataChatInterface() {
       {/* 输入区域 */}
       <div className="p-4 border-t bg-white">
         <div className="flex gap-2 items-center">
-          {!sessionData.rawData && (
+          {!sessionData.data && (
             <Button
               color="secondary"
               variant="flat"
@@ -345,12 +341,13 @@ export default function DataChatInterface() {
           <Input
             value={input}
             onChange={handleInputChange}
-            onKeyUp={handleKeyPress}
+            onKeyUp={input.trim() && handleKeyPress}
             placeholder={
-              sessionData.rawData
+              sessionData.data
                 ? "和数据对话，问我任何问题..."
                 : "请先上传数据文件"
             }
+            disabled={!sessionData.data || isConversationLoading}
             className="flex-1"
             size="sm"
           />
@@ -358,15 +355,16 @@ export default function DataChatInterface() {
           <Button
             color="primary"
             isIconOnly
-            onPress={handleChartSubmit}
-            disabled={!input.trim() || !sessionData.rawData}
+            onPress={handleConversationSubmit}
+            isLoading={isConversationLoading}
+            disabled={!input.trim() || !sessionData.data}
             size="sm"
           >
             <Send className="w-4 h-4" />
           </Button>
         </div>
 
-        {sessionData.rawData && (
+        {sessionData.data && (
           <div className="mt-2 flex items-center gap-2">
             <Chip
               size="sm"
@@ -374,8 +372,8 @@ export default function DataChatInterface() {
               variant="flat"
               startContent={<BarChart3 className="w-3 h-3" />}
             >
-              数据已加载: {sessionData.rawData.length - 1} 行 ×{" "}
-              {sessionData.rawData[0].length} 列
+              数据已加载: {sessionData.data.length - 1} 行 ×{" "}
+              {sessionData.data[0].length} 列
             </Chip>
           </div>
         )}

@@ -32,13 +32,10 @@ export default function ChartPreview({ option }) {
   }
 
   return (
-    <div className="w-full space-y-4">
-      {/* 图表容器 */}
-      <div
-        ref={chartRef}
-        className="w-full h-96 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
-        style={{ minHeight: "400px" }}
-      />
-    </div>
+    <div
+      ref={chartRef}
+      className="w-full h-96 bg-white dark:bg-gray-800 shadow-sm"
+      style={{ minHeight: "400px" }}
+    />
   );
 }

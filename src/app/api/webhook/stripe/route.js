@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { stripe } from "@/lib/stripe";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/app/api/_utils/db";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 

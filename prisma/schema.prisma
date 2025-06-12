@@ -111,9 +111,8 @@ model ChatSession {
 
   title String @default("新的数据分析")
 
-  // 一对一关系到Data表 - 必填
-  dataId String @unique
-  data   Data   @relation(fields: [dataId], references: [id], onDelete: Cascade)
+  // 一对一关系到Data表
+  data Data?
 
   // 关联的消息
   messages ChatMessage[]
@@ -148,12 +147,13 @@ enum RoleType {
 }
 
 model Data {
-  id String @id @default(cuid())
-
-  data        Json
-  chatSession ChatSession?
-  userId      String
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String      @id @default(cuid())
+  name          String
+  data          Json
+  chatSessionId String      @unique
+  chatSession   ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 

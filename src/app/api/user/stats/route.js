@@ -1,5 +1,5 @@
 import { createAuthenticatedGET } from "@/lib/api-helpers";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/app/api/_utils/db";
 import { NextResponse } from "next/server";
 
 export const GET = createAuthenticatedGET(async function (request) {

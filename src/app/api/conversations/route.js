@@ -3,7 +3,7 @@ import {
   createAuthenticatedGET,
   createAuthenticatedPOST,
 } from "@/lib/api-helpers";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/app/api/_utils/db";
 import ApiResponse from "../_utils/response";
 import DataChatEngine from "./_utils/DataChatEngine";
 import { conversationSchema } from "./[sessionId]/route";
@@ -50,8 +50,10 @@ export const POST = createAuthenticatedPOST(
   conversationSchema,
   async function (request) {
     const { id, messages } = request.validatedData;
+    const dataInfo = messages[0].experimental_attachments[0];
+    delete messages[0].experimental_attachments;
     const userId = request.session.user.id;
-    const dataEngine = new DataChatEngine();
+    const dataEngine = new DataChatEngine(dataInfo.data);
     const stream = dataEngine.processQuery(
       messages,
       [],
@@ -64,11 +66,18 @@ export const POST = createAuthenticatedPOST(
           delete msg.content;
           delete msg.toolInvocations;
         });
-        const res = await prisma.chatSession.create({
+        await prisma.chatSession.create({
           data: {
             id,
             userId,
             title,
+            data: {
+              create: {
+                name: dataInfo.name,
+                data: dataInfo.data,
+                userId,
+              },
+            },
             messages: {
               createMany: {
                 data: newMessages,
@@ -76,7 +85,6 @@ export const POST = createAuthenticatedPOST(
             },
           },
         });
-        console.log("res: ", res);
       }
     );
     return stream;

@@ -4,7 +4,7 @@ import {
   createAuthenticatedPOST,
 } from "@/lib/api-helpers";
 import { createAuthenticatedGET } from "@/lib/api-helpers";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/app/api/_utils/db";
 import DataChatEngine from "../_utils/DataChatEngine";
 import { z } from "zod";
 
@@ -36,11 +36,13 @@ export const GET = createAuthenticatedGET(async function (request, { params }) {
     },
     include: {
       messages: {
-        // where: {
-        //   role: { not: "tool" },
-        // },
         orderBy: {
           createdAt: "asc",
+        },
+      },
+      data: {
+        select: {
+          data: true,
         },
       },
     },
@@ -50,6 +52,7 @@ export const GET = createAuthenticatedGET(async function (request, { params }) {
     return ApiResponse.error("会话不存在或无权访问");
   }
 
+  session.data = session.data.data;
   return ApiResponse.success(session);
 });
 
@@ -71,6 +74,11 @@ export const POST = createAuthenticatedPOST(
         userId: userId,
       },
       select: {
+        data: {
+          select: {
+            data: true,
+          },
+        },
         messages: {
           orderBy: {
             createdAt: "asc",
@@ -83,7 +91,7 @@ export const POST = createAuthenticatedPOST(
       return ApiResponse.error("会话不存在或无权访问", 404);
     }
 
-    const chatEngine = new DataChatEngine();
+    const chatEngine = new DataChatEngine(session.data.data);
     const stream = chatEngine.processQuery(
       messages,
       session.messages,

@@ -50,7 +50,7 @@ function createErrorResponse(message) {
 // 错误日志记录函数
 async function logError(error, request, session = null) {
   try {
-    const { prisma } = await import("@/lib/db");
+    const { prisma } = await import("@/app/api/_utils/db");
 
     await prisma.usageLog.create({
       data: {
