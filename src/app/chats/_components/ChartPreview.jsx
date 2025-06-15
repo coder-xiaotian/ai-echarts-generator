@@ -2,12 +2,15 @@
 
 import React, { useRef, useEffect } from "react";
 import * as echarts from "echarts";
+import ecSimpleTransform from "echarts-simple-transform";
+echarts.registerTransform(ecSimpleTransform.aggregate);
 
 export default function ChartPreview({ option }) {
   const chartRef = useRef(null);
   const chartInstance = useRef(null);
 
   useEffect(() => {
+    console.log("render chart");
     chartInstance.current = echarts.init(chartRef.current);
     chartInstance.current.setOption(option, true);
     const handleResize = () => {

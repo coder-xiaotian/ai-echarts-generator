@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Card,
   CardBody,
@@ -56,15 +56,15 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
     ) {
       refetchSessions();
     }
-  }, [currentSessionId, chats, refetchSessions]);
+  }, [currentSessionId, chats]);
 
   const handleNewChat = () => {
-    router.push("/chat");
+    router.push("/chats");
   };
 
   const handleChatSelect = (sessionId) => {
     console.log("handleChatSelect", sessionId);
-    router.push(`/chat?session=${sessionId}`);
+    router.push(`/chats?session=${sessionId}`);
   };
 
   const handleDeleteChat = async (chatId) => {

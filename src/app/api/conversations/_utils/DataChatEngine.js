@@ -1,25 +1,114 @@
-import OpenAI from "openai";
 import { z } from "zod";
 import { deepseek } from "@ai-sdk/deepseek";
 import { streamText, tool, appendResponseMessages, generateObject } from "ai";
+import prompts from "./prompts";
+import { datasetSchema, titleSchema } from "./schemas";
 
+const chartTypesSchema = z
+  .union([
+    z
+      .literal("line")
+      .describe(
+        "折线图是用折线将各个数据点标志连接起来的图表，用于展现数据的变化趋势"
+      ),
+    z
+      .literal("bar")
+      .describe(
+        "柱状图（或称条形图）是一种通过柱形的高度（横向的情况下则是宽度）来表现数据大小的一种常用图表类型。"
+      ),
+    z
+      .literal("pie")
+      .describe(
+        "饼图主要用于表现不同类目的数据在总和中的占比。每个的弧度表示数据数量的比例。"
+      ),
+    z
+      .literal("scatter")
+      .describe(
+        "散点（气泡）图。直角坐标系上的散点图可以用来展现数据的 x，y 之间的关系，如果数据项有多个维度，其它维度的值可以通过不同大小的 symbol 展现成气泡图，也可以用颜色来表现。这些可以配合 visualMap 组件完成。可以应用在直角坐标系，极坐标系，地理坐标系上。"
+      ),
+    z
+      .literal("effectScatter")
+      .describe(
+        "带有涟漪特效动画的散点（气泡）图。利用动画特效可以将某些想要突出的数据进行视觉突出。"
+      ),
+    z
+      .literal("radar")
+      .describe("雷达图主要用于表现多变量的数据，例如球员的各个属性分析。"),
+    z
+      .literal("tree")
+      .describe(
+        "树图主要用来可视化树形数据结构，是一种特殊的层次类型，具有唯一的根节点，左子树，和右子树。"
+      ),
+    z
+      .literal("treemap")
+      .describe(
+        "Treemap 是一种常见的表达『层级数据』『树状数据』的可视化形式。它主要用面积的方式，便于突出展现出『树』的各层级中重要的节点。"
+      ),
+    z
+      .literal("sunburst")
+      .describe(
+        "旭日图（Sunburst）由多层的环形图组成，在数据结构上，内圈是外圈的父节点。因此，它既能像饼图一样表现局部和整体的占比，又能像矩形树图一样表现层级关系。"
+      ),
+    z
+      .literal("boxplot")
+      .describe(
+        "Boxplot 中文可以称为『箱形图』、『盒须图』、『盒式图』、『盒状图』、『箱线图』，是一种用作显示一组数据分散情况资料的统计图。它能显示出一组数据的最大值、最小值、中位数、下四分位数及上四分位数。"
+      ),
+    z.literal("candlestick").describe("K线图"),
+    z
+      .literal("heatmap")
+      .describe(
+        "热力图主要通过颜色去表现数值的大小，必须要配合 visualMap 组件使用。可以应用在直角坐标系以及地理坐标系上，这两个坐标系上的表现形式相差很大，直角坐标系上必须要使用两个类目轴。"
+      ),
+    z
+      .literal("map")
+      .describe(
+        "地图主要用于地理区域数据的可视化，配合 visualMap 组件用于展示不同区域的人口分布密度等数据。"
+      ),
+    z
+      .literal("parallel")
+      .describe(
+        "平行坐标系（Parallel Coordinates） 是一种常用的可视化高维数据的图表。"
+      ),
+    z
+      .literal("lines")
+      .describe(
+        "用于带有起点和终点信息的线数据的绘制，主要用于地图上的航线，路线的可视化。"
+      ),
+    z.literal("graph").describe("用于展现节点以及节点之间的关系数据。"),
+    z
+      .literal("sankey")
+      .describe(
+        "是一种特殊的流图（可以看作是有向无环图）。 它主要用来表示原材料、能量等如何从最初形式经过中间过程的加工或转化达到最终状态。"
+      ),
+    z.literal("funnel").describe("漏斗图"),
+    z.literal("gauge").describe("仪表盘"),
+    z
+      .literal("pictorialBar")
+      .describe(
+        "象形柱图是可以设置各种具象图形元素（如图片、SVG PathData 等）的柱状图。往往用在信息图中。用于有至少一个类目轴或时间轴的直角坐标系上。"
+      ),
+    z
+      .literal("themeRiver")
+      .describe(
+        "是一种特殊的流图, 它主要用来表示事件或主题等在一段时间内的变化。"
+      ),
+  ])
+  .describe("图表类型");
 export default class DataChatEngine {
-  #aiClient;
   #model;
   data;
 
   constructor(data) {
     this.data = data;
-    this.#aiClient = new OpenAI({
-      baseURL: "https://api.deepseek.com",
-      apiKey: process.env.NEXT_PUBLIC_AI_KEY,
-    });
     this.#model = deepseek("deepseek-chat");
   }
   processQuery(messages, historyMessages, onFinishCb) {
     const result = streamText({
       model: this.#model,
-      system: "你是专业的数据分析师，请用中文回答用户问题。",
+      system: `+ 你是专业的数据分析师，请用中文回答用户问题
+         + !!不需要返回echarts配置或代码!!
+         + 用中文回答`,
       messages: historyMessages.concat(messages),
       tools: this.get_tools(),
       maxSteps: 25,
@@ -32,7 +121,7 @@ export default class DataChatEngine {
         );
       },
       onError(e) {
-        console.error("err: ", e);
+        console.error("streamText error: ", e);
       },
     });
 
@@ -51,48 +140,23 @@ export default class DataChatEngine {
     };
   }
 
-  async #generateChartOptions({ query = "" }) {
-    const data = this.data;
+  async #generateChartOptions({ chartType, extraRequirements }) {
     const prompt = `
 作为专业的数据可视化专家，请根据数据和用户需求生成完整的ECharts配置。
 
-数据信息：
-- 行数：${data.length - 1}
-- 列名：${data[0].join(", ")}
-
-数据样本（前10行）：
-${data
-  .slice(0, 6)
-  .map((row) => row.join(" | "))
-  .join("\n")}
-
-请返回JSON格式：
-{完整的ECharts配置}
-
 要求：
-1. 选择最适合的图表类型
-2. 必须使用dataset模式配置数据
-3. dataset.source 使用占位符 "PLACEHOLDER_DATA"
-4. series 通过 encode 属性映射数据维度，不直接包含数据
-5. 配置要美观专业，包含合适的颜色、标题、图例、tooltip等
-6. 确保配置语法正确
+1. 必须使用dataset配置数据
+2. series 通过 encode 属性映射数据维度，不直接包含数据
+3. 配置要美观专业，包含合适的颜色、标题、图例、tooltip等
+4. 确保配置语法正确
+6. 使用中文回答
+7. 没有特殊要求不需要设置主题颜色，使用默认主题
+8. 返回合法的json
 
-dataset模式示例：
-{
-  "dataset": {
-    "source": "PLACEHOLDER_DATA"
-  },
-  "series": [
-    {
-      "type": "bar",
-      "encode": {
-        "x": "列名1",
-        "y": "列名2"
-      }
-    }
-  ]
-}
+${prompts.dataset}
 `;
+    const chartTypeSchemaMap = {
+    };
 
     const { object: chartConfig } = await generateObject({
       model: this.#model,
@@ -100,33 +164,105 @@ dataset模式示例：
       messages: [
         {
           role: "user",
+          content: `图表类型：${chartType}
+          额外要求：${extraRequirements ? `，${extraRequirements}` : "无"}
+          数据为：${JSON.stringify(this.data)}`,
+        },
+      ],
+      schema: chartTypeSchemaMap[chartType],
+      schemaDescription: "完整的ECharts配置",
+      onError(e) {
+        console.error("generateObject error: ", e);
+      },
+    });
+    return chartConfig;
+  }
+  async #analyzeChartType({ query }) {
+    const { object } = await generateObject({
+      model: this.#model,
+      system: `作为专业的数据可视化专家，根据下面的图表类型选择决策图分析用户需要什么图表：
+\`\`\`mermaid
+mindmap
+  root((图表选择策略))
+    比较
+      基于时间
+        折线图
+        柱状图
+        子弹图
+      基于分类
+        突出显示
+          树状图
+        基于变量
+          条形图
+          柱状图
+          南丁格尔玫瑰图
+    联系
+      两个变量
+        散点图
+      三个变量
+        气泡图
+    分布
+      对象分布
+        两个指标
+          散点图
+        三个指标
+          气泡图
+        更多指标
+          雷达图
+      数据分布
+        直方图
+        箱型图
+    构成
+      多个时间
+        相对差异
+          %堆叠柱状图
+        相对和绝对差异
+          堆叠柱状图
+          面积折线图
+      单一时间
+        占比
+          饼图
+        父子级构成
+          漏斗图
+        累计过程
+          瀑布图
+\`\`\`
+返回选择的图表类型和额外要求`,
+      messages: [
+        {
+          role: "user",
           content: query,
         },
       ],
-      schema: z.record(z.any()),
-      schemaDescription: "完整的ECharts配置",
+      schema: z.object({
+        chartType: chartTypesSchema,
+        extraRequirements: z.string().describe("其他的echarts配置要求"),
+      }),
     });
 
-    // 注入真实数据到配置中
-    if (chartConfig?.dataset) {
-      chartConfig.dataset.source = data;
-    }
-
-    return chartConfig;
+    return object;
   }
 
   get_tools() {
     return {
       getDataSummary: tool({
         description: "获取数据的基本信息和统计摘要，包括行数、列数、列名等",
-        parameters: z.object({}),
+        parameters: z.object({}).describe("必须传入空对象"),
         execute: this.#get_data_summary.bind(this),
+      }),
+      analyzeChartType: tool({
+        description: "无法确定用户想要哪种图表时，使用此工具",
+        parameters: z.object({
+          query: z.string().describe("用户的问题"),
+        }),
+        execute: this.#analyzeChartType.bind(this),
       }),
       generateChartOptions: tool({
         description:
-          "生成ECharts图表配置。当用户需要任何形式的图表、可视化、绘制图表、生成图表、制作图表、数据可视化等需求时，必须使用此工具。包括但不限于：柱状图、折线图、饼图、散点图、雷达图、热力图等所有类型的图表配置。",
+          "生成ECharts图表配置并展示在页面上。当用户需要任何形式的图表、可视化、绘制图表、生成图表、制作图表、数据可视化等需求时，必须使用此工具。包括但不限于：柱状图、折线图、饼图、散点图、雷达图、热力图等所有类型的图表配置。",
         parameters: z.object({
-          query: z.string().describe("用户关于图表的具体需求和问题"),
+          chartType: chartTypesSchema,
+          extraRequirements: z.string().describe("图表的一些要求"),
         }),
         execute: this.#generateChartOptions.bind(this),
       }),

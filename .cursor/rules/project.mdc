@@ -4,33 +4,40 @@ globs:
 alwaysApply: false
 ---
 ## 项目结构
- src
-├──  app
-│   ├── 󰒍 api
-│   │   ├──  auth
-│   │   │   ├──  [...nextauth]
-│   │   │   │   └──  route.js
-│   │   │   └──  register
-│   │   │       └──  route.js
-│   │   ├──  chat
-│   │   │   ├──  analyze
-│   │   │   │   └──  route.js
-│   │   │   └──  sessions
-│   │   │       ├──  [sessionId]
-│   │   │       │   └──  route.js
-│   │   │       └──  route.js
-│   │   ├──  subscription
-│   │   │   └──  create
-│   │   │       └──  route.js
-│   │   ├──  user
-│   │   │   └──  stats
-│   │   │       └──  route.js
-│   │   └──  webhook
-│   │       └──  stripe
-│   │           └──  route.js
-│   ├──  chat
-│   │   ├──  _components // 页面级别的组件
-│   │   │   └──  DataChatInterface.jsx
-│   │   └──  page.js // 页面
-│   ├──  layout.js   // 页面布局
-│   ├──  page.js     
+
+这是一个 Next.js 13+ 应用程序，使用 App Router 架构。主要目录说明：
+
+### 核心目录结构
+```
+ai-echarts-generator/
+├── prisma/                    # 数据库相关
+│   └── prisma/              # Prisma schema 和配置
+├── public/                   # 静态资源文件
+├── src/                     # 源代码主目录
+│   ├── app/                 # Next.js App Router 应用目录
+│   │   ├── _hooks/          # 全局 React Hooks
+│   │   ├── _ui/             # 全局 UI 组件
+│   │   ├── api/             # API 路由
+│   │   │   ├── _utils/      # API 工具函数
+│   │   │   ├── auth/        # 认证相关 API
+│   │   │   │   ├── [...nextauth]/ # NextAuth 配置
+│   │   │   │   └── register/      # 注册 API
+│   │   ├── chat/              # 页面目录
+│   │   │   └── _components/   # 页面级组件
+│   │   └── dashboard/         # 页面目录
+│   └── lib/                   # 工具库和配置
+```
+
+### 命名约定
+- `_components/`: 页面级别的组件目录
+- `_hooks/`: 自定义 React Hooks
+- `_ui/`: 可复用的 UI 组件
+- `_utils/`: 工具函数
+
+### 开发规范
+- 使用 Next.js 13+ App Router
+- 使用 Tailwind CSS 进行样式开发
+- 不使用 TypeScript
+- 减少 try-catch 使用
+- 注重代码复用性
+- 减少注释，保持代码简洁

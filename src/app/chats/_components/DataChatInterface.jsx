@@ -15,8 +15,9 @@ import {
   ModalBody,
 } from "@heroui/react";
 import { Send, BarChart3, Brain, Upload, Zap, User } from "lucide-react";
-import ChartPreview from "../../../components/ChartPreview";
-import DataUploader from "../../../components/DataUploader";
+import ChartPreview from "./ChartPreview";
+import DataUploader from "./DataUploader";
+import MarkdownRenderer from "./MarkdownRenderer";
 import Spinner from "@/app/_ui/spinner";
 import useQuery from "@/app/_hooks/useQuery";
 import { useChat } from "@ai-sdk/react";
@@ -29,14 +30,18 @@ export default function DataChatInterface() {
   const messagesEndRef = useRef(null);
   // 从URL获取当前会话ID
   const currentSessionId = searchParams.get("session");
+  const newSessionData = useRef(null);
+  useEffect(() => {
+    console.log("mounted");
+  }, []);
   const {
     data: sessionData,
     isLoading: isSessionLoading,
     setData: setSessionData,
   } = useQuery(`/conversations/${currentSessionId}`, {
-    initialData: initData(),
+    initialData: newSessionData.current || initData(),
     enabled: () => {
-      return !!currentSessionId;
+      return !!currentSessionId && !newSessionData.current;
     },
   });
   const {
@@ -54,8 +59,21 @@ export default function DataChatInterface() {
       "/api/conversations" + (currentSessionId ? `/${currentSessionId}` : ""),
     sendExtraMessageFields: true,
     onFinish: () => {
+      console.log("onFinish", !currentSessionId);
       if (!currentSessionId) {
-        router.replace(`/chat?session=${id}`);
+        newSessionData.current = true;
+        setMessages((prevMsgs) => {
+          setSessionData((prev) => {
+            newSessionData.current = {
+              ...prev,
+              messages: [...prev.messages, ...prevMsgs],
+            };
+            return newSessionData.current;
+          });
+          return [];
+        });
+        router.replace(`/chats?session=${id}`);
+        return;
       }
       setMessages((prevMsgs) => {
         setSessionData((prev) => {
@@ -66,6 +84,9 @@ export default function DataChatInterface() {
         });
         return [];
       });
+    },
+    onError: (e) => {
+      console.error("err: ", e);
     },
   });
   const isConversationLoading = useMemo(() => {
@@ -150,7 +171,7 @@ export default function DataChatInterface() {
     "创建一个显示占比的饼图",
     "分析各类别之间的相关性",
   ];
-  console.log("mm: ", messages);
+  console.log("mm: ", displayMessages);
 
   return (
     <Spinner isLoading={isSessionLoading} className="grow flex flex-col">
@@ -214,17 +235,21 @@ export default function DataChatInterface() {
                                 "w-4xl !p-0": !isInProgress && isChart,
                               },
                               message.role === "user"
-                                ? "bg-primary-500 text-white"
+                                ? "bg-primary-500"
                                 : "bg-default-50"
                             )}
                           >
+                            {part.type === "reasoning" && (
+                              <div className="text-sm text-gray-500">
+                                {part.reasoning}
+                              </div>
+                            )}
                             {part.type === "text" && (
-                              <pre
+                              <MarkdownRenderer
                                 key={index}
-                                className="whitespace-pre-wrap font-sans text-sm"
-                              >
-                                {part.text}
-                              </pre>
+                                content={part.text}
+                                role={message.role}
+                              />
                             )}
                             {part.type === "tool-invocation" &&
                               part.toolInvocation.toolName !==
