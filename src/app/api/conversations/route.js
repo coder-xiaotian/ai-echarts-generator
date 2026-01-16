@@ -29,7 +29,7 @@ export const GET = createAuthenticatedGET(async function (request) {
       },
     },
     orderBy: {
-      updatedAt: "desc",
+      createdAt: "desc",
     },
   });
 

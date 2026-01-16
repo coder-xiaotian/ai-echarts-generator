@@ -2,7 +2,7 @@ import { z } from "zod";
 import { deepseek } from "@ai-sdk/deepseek";
 import { streamText, tool, appendResponseMessages, generateObject } from "ai";
 import prompts from "./prompts";
-import { datasetSchema, titleSchema } from "./schemas";
+import { datasetSchema, echartsOptionSchema, titleSchema } from "./schemas";
 
 const chartTypesSchema = z
   .union([
@@ -152,11 +152,8 @@ export default class DataChatEngine {
 6. 使用中文回答
 7. 没有特殊要求不需要设置主题颜色，使用默认主题
 8. 返回合法的json
-
-${prompts.dataset}
+9. 如果存在多系列，根据数据情况自动使用多轴还是单轴
 `;
-    const chartTypeSchemaMap = {
-    };
 
     const { object: chartConfig } = await generateObject({
       model: this.#model,
@@ -169,8 +166,8 @@ ${prompts.dataset}
           数据为：${JSON.stringify(this.data)}`,
         },
       ],
-      schema: chartTypeSchemaMap[chartType],
-      schemaDescription: "完整的ECharts配置",
+      schema: echartsOptionSchema,
+      schemaDescription: "严格按照该schema返回echarts配置",
       onError(e) {
         console.error("generateObject error: ", e);
       },

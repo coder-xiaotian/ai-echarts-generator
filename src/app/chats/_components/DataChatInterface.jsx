@@ -32,8 +32,11 @@ export default function DataChatInterface() {
   const currentSessionId = searchParams.get("session");
   const newSessionData = useRef(null);
   useEffect(() => {
-    console.log("mounted");
-  }, []);
+    if (!currentSessionId || currentSessionId === newSessionData.current?.id) {
+      return;
+    }
+    newSessionData.current = null;
+  }, [currentSessionId]);
   const {
     data: sessionData,
     isLoading: isSessionLoading,
@@ -59,19 +62,20 @@ export default function DataChatInterface() {
       "/api/conversations" + (currentSessionId ? `/${currentSessionId}` : ""),
     sendExtraMessageFields: true,
     onFinish: () => {
-      console.log("onFinish", !currentSessionId);
       if (!currentSessionId) {
         newSessionData.current = true;
         setMessages((prevMsgs) => {
           setSessionData((prev) => {
             newSessionData.current = {
               ...prev,
+              id,
               messages: [...prev.messages, ...prevMsgs],
             };
             return newSessionData.current;
           });
           return [];
         });
+        console.log("id: ", id);
         router.replace(`/chats?session=${id}`);
         return;
       }

@@ -22,8 +22,13 @@ import {
 import useQuery from "@/app/_hooks/useQuery";
 import { useMutation } from "@tanstack/react-query";
 import request from "@/app/api/_utils/client-request";
+import { noop } from "lodash";
 
-export default function ChatSidebar({ currentSessionId, className = "" }) {
+export default function ChatSidebar({
+  currentSessionId,
+  className = "",
+  onNewChat = noop,
+}) {
   const { data: session } = useSession();
   const router = useRouter();
 
@@ -60,6 +65,7 @@ export default function ChatSidebar({ currentSessionId, className = "" }) {
 
   const handleNewChat = () => {
     router.push("/chats");
+    onNewChat();
   };
 
   const handleChatSelect = (sessionId) => {
