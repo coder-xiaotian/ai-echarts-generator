@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { deepseek } from "@ai-sdk/deepseek";
-import { streamText, tool, appendResponseMessages, generateObject } from "ai";
+import {
+  streamText,
+  tool,
+  generateObject,
+  generateId,
+  convertToModelMessages, stepCountIs,
+} from "ai";
 import prompts from "./prompts";
 import { datasetSchema, echartsOptionSchema, titleSchema } from "./schemas";
 
@@ -95,6 +101,60 @@ const chartTypesSchema = z
       ),
   ])
   .describe("图表类型");
+
+// Convert model response messages (CoreMessage[]) to UI message format for DB storage
+function convertResponseToUIMessages(responseMessages) {
+  const result = [];
+  let currentAssistant = null;
+
+  for (const msg of responseMessages) {
+    if (msg.role === "assistant") {
+      currentAssistant = {
+        id: generateId(),
+        role: "assistant",
+        parts: [],
+      };
+      result.push(currentAssistant);
+
+      const content =
+        typeof msg.content === "string"
+          ? [{ type: "text", text: msg.content }]
+          : msg.content;
+
+      for (const part of content) {
+        if (part.type === "text" && part.text) {
+          currentAssistant.parts.push({ type: "text", text: part.text });
+        } else if (part.type === "tool-call") {
+          currentAssistant.parts.push({
+            type: "dynamic-tool",
+            toolName: part.toolName,
+            toolCallId: part.toolCallId,
+            args: part.args,
+            state: "call",
+          });
+        }
+      }
+    } else if (msg.role === "tool" && currentAssistant) {
+      const content = Array.isArray(msg.content) ? msg.content : [];
+      for (const part of content) {
+        if (part.type === "tool-result") {
+          const toolPart = currentAssistant.parts.find(
+            (p) =>
+              p.type === "dynamic-tool" &&
+              p.toolCallId === part.toolCallId
+          );
+          if (toolPart) {
+            toolPart.state = "output-available";
+            toolPart.output = part.result;
+          }
+        }
+      }
+    }
+  }
+
+  return result;
+}
+
 export default class DataChatEngine {
   #model;
   data;
@@ -103,29 +163,37 @@ export default class DataChatEngine {
     this.data = data;
     this.#model = deepseek("deepseek-chat");
   }
-  processQuery(messages, historyMessages, onFinishCb) {
+  async processQuery(messages, historyMessages, onFinishCb) {
+    const modelMessages = await convertToModelMessages(
+      historyMessages.concat(messages)
+    );
     const result = streamText({
       model: this.#model,
-      system: `+ 你是专业的数据分析师，请用中文回答用户问题
-         + !!不需要返回echarts配置或代码!!
-         + 用中文回答`,
-      messages: historyMessages.concat(messages),
+      system: `你是专业的数据分析助手，请用中文回答。
+
+## 工具调用规则（必须严格遵守）
+当用户需要图表、可视化、绘图、数据展示时，你必须按以下步骤执行：
+1. 先调用 getDataSummary 获取数据概览
+2. 根据数据和用户需求，立即调用 generateChartOptions 生成图表配置
+3. 两个工具必须在同一轮对话中依次调用，不允许只调用 getDataSummary 就结束
+
+## 禁止事项
+- 绝对不要在回复中直接输出 echarts 配置代码
+- 不要在获取数据摘要后只做文字分析而不生成图表
+- 如果用户意图涉及图表，必须调用 generateChartOptions`,
+      messages: modelMessages,
       tools: this.get_tools(),
-      maxSteps: 25,
+      stopWhen: stepCountIs(25),
       onFinish({ response }) {
-        onFinishCb(
-          appendResponseMessages({
-            messages: messages,
-            responseMessages: response.messages,
-          })
-        );
+        const uiMessages = convertResponseToUIMessages(response.messages);
+        onFinishCb([...messages, ...uiMessages]);
       },
       onError(e) {
         console.error("streamText error: ", e);
       },
     });
 
-    return result.toDataStreamResponse();
+    return result.toUIMessageStreamResponse();
   }
 
   async #get_data_summary() {
@@ -244,20 +312,20 @@ mindmap
     return {
       getDataSummary: tool({
         description: "获取数据的基本信息和统计摘要，包括行数、列数、列名等",
-        parameters: z.object({}).describe("必须传入空对象"),
+        inputSchema: z.object({}).describe("必须传入空对象"),
         execute: this.#get_data_summary.bind(this),
       }),
-      analyzeChartType: tool({
-        description: "无法确定用户想要哪种图表时，使用此工具",
-        parameters: z.object({
-          query: z.string().describe("用户的问题"),
-        }),
-        execute: this.#analyzeChartType.bind(this),
-      }),
+      // analyzeChartType: tool({
+      //   description: "无法确定用户想要哪种图表时，使用此工具",
+      //   inputSchema: z.object({
+      //     query: z.string().describe("用户的问题"),
+      //   }),
+      //   execute: this.#analyzeChartType.bind(this),
+      // }),
       generateChartOptions: tool({
         description:
           "生成ECharts图表配置并展示在页面上。当用户需要任何形式的图表、可视化、绘制图表、生成图表、制作图表、数据可视化等需求时，必须使用此工具。包括但不限于：柱状图、折线图、饼图、散点图、雷达图、热力图等所有类型的图表配置。",
-        parameters: z.object({
+        inputSchema: z.object({
           chartType: chartTypesSchema,
           extraRequirements: z.string().describe("图表的一些要求"),
         }),

@@ -8,7 +8,7 @@ export default function Home() {
 
   useEffect(() => {
     // 直接重定向到对话分析页面
-    router.push("/chat");
+    router.push("/chats");
   }, [router]);
 
   return (

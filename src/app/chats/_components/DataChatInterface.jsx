@@ -21,12 +21,31 @@ import MarkdownRenderer from "./MarkdownRenderer";
 import Spinner from "@/app/_ui/spinner";
 import useQuery from "@/app/_hooks/useQuery";
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import classNames from "classnames";
+
+// 判断 part 是否为 tool 类型（typed tool 或 dynamic-tool）
+function isToolPart(part) {
+  return part.type === "dynamic-tool" || part.type.startsWith("tool-");
+}
+
+// 获取 tool 名称
+function getToolName(part) {
+  if (part.type === "dynamic-tool") return part.toolName;
+  // typed tool: type 为 "tool-{name}"
+  return part.type.slice(5);
+}
+
+// 判断 tool 是否已完成
+function isToolDone(part) {
+  return part.state === "output-available" || part.state === "error";
+}
 
 export default function DataChatInterface() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [showDataUploader, setShowDataUploader] = useState(false);
+  const [input, setInput] = useState("");
   const messagesEndRef = useRef(null);
   // 从URL获取当前会话ID
   const currentSessionId = searchParams.get("session");
@@ -47,47 +66,39 @@ export default function DataChatInterface() {
       return !!currentSessionId && !newSessionData.current;
     },
   });
+
+  const chatApiUrl =
+    "/api/conversations" + (currentSessionId ? `/${currentSessionId}` : "");
+
   const {
     messages,
     setMessages,
-    input,
-    handleInputChange,
-    handleSubmit,
+    sendMessage,
     error,
     status,
     id,
   } = useChat({
-    id: currentSessionId,
-    api:
-      "/api/conversations" + (currentSessionId ? `/${currentSessionId}` : ""),
-    sendExtraMessageFields: true,
-    onFinish: () => {
+    id: currentSessionId ?? undefined,
+    transport: new DefaultChatTransport({ api: chatApiUrl }),
+    onFinish: ({ messages: finishedMessages }) => {
       if (!currentSessionId) {
-        newSessionData.current = true;
-        setMessages((prevMsgs) => {
-          setSessionData((prev) => {
-            newSessionData.current = {
-              ...prev,
-              id,
-              messages: [...prev.messages, ...prevMsgs],
-            };
-            return newSessionData.current;
-          });
-          return [];
+        setSessionData((prev) => {
+          newSessionData.current = {
+            ...prev,
+            id,
+            messages: [...prev.messages, ...finishedMessages],
+          };
+          return newSessionData.current;
         });
-        console.log("id: ", id);
+        setMessages([]);
         router.replace(`/chats?session=${id}`);
         return;
       }
-      setMessages((prevMsgs) => {
-        setSessionData((prev) => {
-          return {
-            ...prev,
-            messages: [...prev.messages, ...prevMsgs],
-          };
-        });
-        return [];
-      });
+      setSessionData((prev) => ({
+        ...prev,
+        messages: [...prev.messages, ...finishedMessages],
+      }));
+      setMessages([]);
     },
     onError: (e) => {
       console.error("err: ", e);
@@ -96,22 +107,31 @@ export default function DataChatInterface() {
   const isConversationLoading = useMemo(() => {
     return status === "submitted" || status === "streaming";
   }, [status]);
+
   function handleConversationSubmit(e) {
-    handleSubmit(
-      e,
+    e?.preventDefault?.();
+    if (!input.trim() || !sessionData.data) return;
+    const text = input;
+    setInput("");
+    sendMessage(
+      { text },
       !currentSessionId
         ? {
-            experimental_attachments: [
-              {
+            body: {
+              dataInfo: {
                 name: "data",
-                contentType: "application/json",
                 data: sessionData.data,
               },
-            ],
+            },
           }
         : undefined
-    );
+    ).catch((err) => console.error("sendMessage error:", err));
   }
+
+  function handleInputChange(e) {
+    setInput(e.target.value);
+  }
+
   const displayMessages = useMemo(() => {
     return [...sessionData.messages, ...messages];
   }, [sessionData?.messages, messages]);
@@ -125,7 +145,7 @@ export default function DataChatInterface() {
           parts: [
             {
               type: "text",
-              text: "👋 你好！我是你的数据分析助手。上传数据后，你可以用自然语言和我对话，我会帮你分析数据并生成可视化图表。",
+              text: "\u{1F44B} \u4F60\u597D\uFF01\u6211\u662F\u4F60\u7684\u6570\u636E\u5206\u6790\u52A9\u624B\u3002\u4E0A\u4F20\u6570\u636E\u540E\uFF0C\u4F60\u53EF\u4EE5\u7528\u81EA\u7136\u8BED\u8A00\u548C\u6211\u5BF9\u8BDD\uFF0C\u6211\u4F1A\u5E2E\u4F60\u5206\u6790\u6570\u636E\u5E76\u751F\u6210\u53EF\u89C6\u5316\u56FE\u8868\u3002",
             },
           ],
         },
@@ -150,7 +170,6 @@ export default function DataChatInterface() {
   };
 
   async function handleDataUpload(data) {
-    // const id = await uploadData(data);
     setSessionData((prev) => {
       return {
         ...prev,
@@ -169,13 +188,13 @@ export default function DataChatInterface() {
   };
 
   const getSampleQuestions = () => [
-    "帮我分析一下数据的整体趋势",
-    "生成一个销售对比的柱状图",
-    "数据中哪个指标变化最大？",
-    "创建一个显示占比的饼图",
-    "分析各类别之间的相关性",
+    "\u5E2E\u6211\u5206\u6790\u4E00\u4E0B\u6570\u636E\u7684\u6574\u4F53\u8D8B\u52BF",
+    "\u751F\u6210\u4E00\u4E2A\u9500\u552E\u5BF9\u6BD4\u7684\u67F1\u72B6\u56FE",
+    "\u6570\u636E\u4E2D\u54EA\u4E2A\u6307\u6807\u53D8\u5316\u6700\u5927\uFF1F",
+    "\u521B\u5EFA\u4E00\u4E2A\u663E\u793A\u5360\u6BD4\u7684\u997C\u56FE",
+    "\u5206\u6790\u5404\u7C7B\u522B\u4E4B\u95F4\u7684\u76F8\u5173\u6027",
   ];
-  console.log("mm: ", displayMessages);
+  console.log("mm: ", displayMessages, "useChat messages:", messages, "status:", status, "error:", error);
 
   return (
     <Spinner isLoading={isSessionLoading} className="grow flex flex-col">
@@ -219,17 +238,16 @@ export default function DataChatInterface() {
                   } max-w-full`}
                 >
                   {message.parts
-                    .filter(
+                    ?.filter(
                       (part, index) =>
                         part.type !== "step-start" ||
                         index === message.parts.length - 1
                     )
                     .map((part, index) => {
-                      const isInProgress =
-                        part.toolInvocation?.state !== "result";
-                      const isChart =
-                        part.toolInvocation?.toolName ===
-                        "generateChartOptions";
+                      const isTool = isToolPart(part);
+                      const toolName = isTool ? getToolName(part) : null;
+                      const isInProgress = isTool && !isToolDone(part);
+                      const isChart = toolName === "generateChartOptions";
                       return (
                         <Card key={index}>
                           <CardBody
@@ -255,9 +273,7 @@ export default function DataChatInterface() {
                                 role={message.role}
                               />
                             )}
-                            {part.type === "tool-invocation" &&
-                              part.toolInvocation.toolName !==
-                                "generateChartOptions" && (
+                            {isTool && !isChart && (
                                 <div
                                   key={index}
                                   className="flex justify-center items-center space-x-2"
@@ -270,14 +286,14 @@ export default function DataChatInterface() {
                                         : ""
                                     }`}
                                   >
-                                    {part.toolInvocation.toolName || "执行工具"}
+                                    {toolName || "\u6267\u884C\u5DE5\u5177"}
                                   </span>
                                   <span className="text-xs text-gray-500">
-                                    {isInProgress ? "调用中..." : "已完成"}
+                                    {isInProgress ? "\u8C03\u7528\u4E2D..." : "\u5DF2\u5B8C\u6210"}
                                   </span>
                                 </div>
                               )}
-                            {part.type === "tool-invocation" &&
+                            {isTool &&
                               isChart &&
                               (isInProgress ? (
                                 <div
@@ -286,16 +302,16 @@ export default function DataChatInterface() {
                                 >
                                   <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                   <span
-                                    className="font-medium text-sm bg-gradient-to-r from-blue-200 
+                                    className="font-medium text-sm bg-gradient-to-r from-blue-200
                                       via-purple-600 to-blue-700 bg-[length:200%_100%] bg-clip-text
                                       text-transparent animate-[gradient_2s_ease-in-out_infinite]"
                                   >
-                                    生成图表中...
+                                    {"\u751F\u6210\u56FE\u8868\u4E2D..."}
                                   </span>
                                 </div>
                               ) : (
                                 <ChartPreview
-                                  option={part.toolInvocation.result}
+                                  option={part.output}
                                 />
                               ))}
                             {part.type === "step-start" && (
@@ -333,7 +349,7 @@ export default function DataChatInterface() {
       {/* 快速问题建议 */}
       {sessionData.data && sessionData.messages.length <= 2 && (
         <div className="p-4 border-t">
-          <p className="text-sm text-gray-600 mb-2">💡 试试这些问题：</p>
+          <p className="text-sm text-gray-600 mb-2">{"\u{1F4A1} \u8BD5\u8BD5\u8FD9\u4E9B\u95EE\u9898\uFF1A"}</p>
           <div className="flex flex-wrap gap-2">
             {getSampleQuestions().map((question, index) => (
               <Chip
@@ -341,9 +357,7 @@ export default function DataChatInterface() {
                 size="sm"
                 variant="flat"
                 className="cursor-pointer hover:bg-primary-100"
-                onClick={() =>
-                  handleInputChange({ target: { value: question } })
-                }
+                onClick={() => setInput(question)}
               >
                 {question}
               </Chip>
@@ -363,18 +377,18 @@ export default function DataChatInterface() {
               onPress={() => setShowDataUploader(true)}
               size="sm"
             >
-              上传数据
+              {"\u4E0A\u4F20\u6570\u636E"}
             </Button>
           )}
 
           <Input
             value={input}
             onChange={handleInputChange}
-            onKeyUp={input.trim() && handleKeyPress}
+            onKeyUp={input.trim() ? handleKeyPress : undefined}
             placeholder={
               sessionData.data
-                ? "和数据对话，问我任何问题..."
-                : "请先上传数据文件"
+                ? "\u548C\u6570\u636E\u5BF9\u8BDD\uFF0C\u95EE\u6211\u4EFB\u4F55\u95EE\u9898..."
+                : "\u8BF7\u5148\u4E0A\u4F20\u6570\u636E\u6587\u4EF6"
             }
             disabled={!sessionData.data || isConversationLoading}
             className="flex-1"
@@ -401,8 +415,8 @@ export default function DataChatInterface() {
               variant="flat"
               startContent={<BarChart3 className="w-3 h-3" />}
             >
-              数据已加载: {sessionData.data.length - 1} 行 ×{" "}
-              {sessionData.data[0].length} 列
+              {"\u6570\u636E\u5DF2\u52A0\u8F7D"}: {sessionData.data.length - 1} {"\u884C"} {"\u00D7"}{" "}
+              {sessionData.data[0].length} {"\u5217"}
             </Chip>
           </div>
         )}
@@ -419,7 +433,7 @@ export default function DataChatInterface() {
           {(onClose) => (
             <ModalContent>
               <ModalHeader className="flex flex-col gap-1">
-                上传数据文件
+                {"\u4E0A\u4F20\u6570\u636E\u6587\u4EF6"}
               </ModalHeader>
               <ModalBody>
                 <DataUploader

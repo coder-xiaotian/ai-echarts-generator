@@ -23,10 +23,10 @@ instance.interceptors.response.use(
     const { response } = error;
     addToast({
       title: "错误",
-      description: response.data?.msg || "未知错误！",
+      description: response?.data?.msg || "未知错误！",
       color: "danger",
     });
-    return Promise.reject(response.data);
+    return Promise.reject(response?.data);
   }
 );
 

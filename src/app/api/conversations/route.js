@@ -49,23 +49,18 @@ export const GET = createAuthenticatedGET(async function (request) {
 export const POST = createAuthenticatedPOST(
   conversationSchema,
   async function (request) {
-    const { id, messages } = request.validatedData;
-    const dataInfo = messages[0].experimental_attachments[0];
-    delete messages[0].experimental_attachments;
+    const { id, messages, dataInfo } = request.validatedData;
     const userId = request.session.user.id;
     const dataEngine = new DataChatEngine(dataInfo.data);
-    const stream = dataEngine.processQuery(
+    const stream = await dataEngine.processQuery(
       messages,
       [],
       async (newMessages) => {
+        const userMsg = newMessages.find((m) => m.role === "user");
+        const userText =
+          userMsg?.parts?.find((p) => p.type === "text")?.text || "";
         const title =
-          messages[1]?.content?.length > 50
-            ? messages[1]?.content?.substring(0, 50) + "..."
-            : messages[1]?.content;
-        newMessages.forEach((msg) => {
-          delete msg.content;
-          delete msg.toolInvocations;
-        });
+          userText.length > 50 ? userText.substring(0, 50) + "..." : userText;
         await prisma.chatSession.create({
           data: {
             id,

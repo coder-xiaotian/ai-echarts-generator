@@ -59,6 +59,12 @@ export const GET = createAuthenticatedGET(async function (request, { params }) {
 export const conversationSchema = z.object({
   id: z.string(),
   messages: z.array(z.any()).min(1, "消息不能为空"),
+  dataInfo: z
+    .object({
+      name: z.string(),
+      data: z.any(),
+    })
+    .optional(),
 });
 export const POST = createAuthenticatedPOST(
   conversationSchema,
@@ -92,13 +98,12 @@ export const POST = createAuthenticatedPOST(
     }
 
     const chatEngine = new DataChatEngine(session.data.data);
-    const stream = chatEngine.processQuery(
+    const stream = await chatEngine.processQuery(
       messages,
       session.messages,
       async (newMessages) => {
         newMessages.forEach((msg) => {
           msg.sessionId = sessionId;
-          delete msg.content;
         });
         await prisma.chatMessage.createMany({
           data: newMessages,
