@@ -331,6 +331,30 @@ mindmap
         }),
         execute: this.#generateChartOptions.bind(this),
       }),
+      // 客户端工具：无 execute，由前端渲染表单收集用户输入
+      askUserInput: tool({
+        description:
+          "当需要向用户收集额外信息时调用此工具。会在客户端渲染一个表单让用户填写。适用场景：需要用户确认参数、选择选项、补充信息等。",
+        inputSchema: z.object({
+          title: z.string().describe("表单标题，简短描述需要用户提供什么信息"),
+          fields: z.array(
+            z.object({
+              name: z.string().describe("字段标识名，英文"),
+              label: z.string().describe("字段显示标签，中文"),
+              type: z
+                .enum(["text", "number", "select", "textarea"])
+                .describe("字段类型"),
+              placeholder: z.string().optional().describe("输入提示文本"),
+              options: z
+                .array(z.string())
+                .optional()
+                .describe("select类型的选项列表"),
+              required: z.boolean().optional().describe("是否必填"),
+              defaultValue: z.string().optional().describe("默认值"),
+            })
+          ).describe("表单字段列表"),
+        }),
+      }),
     };
   }
 }

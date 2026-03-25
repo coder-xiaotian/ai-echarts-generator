@@ -16,6 +16,7 @@ import {
 } from "@heroui/react";
 import { Send, BarChart3, Brain, Upload, Zap, User } from "lucide-react";
 import ChartPreview from "./ChartPreview";
+import ClientToolForm from "./ClientToolForm";
 import DataUploader from "./DataUploader";
 import MarkdownRenderer from "./MarkdownRenderer";
 import Spinner from "@/app/_ui/spinner";
@@ -36,9 +37,9 @@ function getToolName(part) {
   return part.type.slice(5);
 }
 
-// 判断 tool 是否已完成
+// 判断 tool 是否已完成（SDK v6 状态名）
 function isToolDone(part) {
-  return part.state === "output-available" || part.state === "error";
+  return part.state === "output-available" || part.state === "output-error";
 }
 
 export default function DataChatInterface() {
@@ -74,13 +75,36 @@ export default function DataChatInterface() {
     messages,
     setMessages,
     sendMessage,
+    addToolOutput,
     error,
     status,
     id,
   } = useChat({
-    id: currentSessionId ?? undefined,
+    ...(currentSessionId ? { id: currentSessionId } : {}),
     transport: new DefaultChatTransport({ api: chatApiUrl }),
+    // 客户端工具提交后自动发送新请求继续对话
+    sendAutomaticallyWhen: ({ messages }) => {
+      const lastMsg = messages[messages.length - 1];
+      if (!lastMsg || lastMsg.role !== "assistant") return false;
+      return lastMsg.parts?.some(
+        (part) =>
+          isToolPart(part) &&
+          getToolName(part) === "askUserInput" &&
+          part.state === "output-available"
+      );
+    },
     onFinish: ({ messages: finishedMessages }) => {
+      // 如果有未完成的客户端工具调用，不清空消息，等用户填写表单
+      const hasPendingClientTool = finishedMessages.some((msg) =>
+        msg.parts?.some(
+          (part) =>
+            isToolPart(part) &&
+            getToolName(part) === "askUserInput" &&
+            !isToolDone(part)
+        )
+      );
+      if (hasPendingClientTool) return;
+
       if (!currentSessionId) {
         setSessionData((prev) => {
           newSessionData.current = {
@@ -248,6 +272,7 @@ export default function DataChatInterface() {
                       const toolName = isTool ? getToolName(part) : null;
                       const isInProgress = isTool && !isToolDone(part);
                       const isChart = toolName === "generateChartOptions";
+                      const isClientTool = toolName === "askUserInput";
                       return (
                         <Card key={index}>
                           <CardBody
@@ -273,7 +298,28 @@ export default function DataChatInterface() {
                                 role={message.role}
                               />
                             )}
-                            {isTool && !isChart && (
+                            {/* 客户端工具 */}
+                            {isTool && isClientTool && part.state === "input-streaming" && (
+                              <div className="flex justify-center items-center space-x-2">
+                                <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                <span className="font-medium text-sm bg-gradient-to-r from-blue-200 via-purple-600 to-blue-700 bg-[length:200%_100%] bg-clip-text text-transparent animate-[gradient_2s_ease-in-out_infinite]">
+                                  准备表单中...
+                                </span>
+                              </div>
+                            )}
+                            {isTool && isClientTool && part.state === "input-available" && (
+                              <ClientToolForm
+                                args={part.input}
+                                onSubmit={(formData) => {
+                                  addToolOutput({
+                                    tool: "askUserInput",
+                                    toolCallId: part.toolCallId,
+                                    output: formData,
+                                  });
+                                }}
+                              />
+                            )}
+                            {isTool && !isChart && !isClientTool && (
                                 <div
                                   key={index}
                                   className="flex justify-center items-center space-x-2"
@@ -286,10 +332,10 @@ export default function DataChatInterface() {
                                         : ""
                                     }`}
                                   >
-                                    {toolName || "\u6267\u884C\u5DE5\u5177"}
+                                    {toolName || "执行工具"}
                                   </span>
                                   <span className="text-xs text-gray-500">
-                                    {isInProgress ? "\u8C03\u7528\u4E2D..." : "\u5DF2\u5B8C\u6210"}
+                                    {isInProgress ? "调用中..." : "已完成"}
                                   </span>
                                 </div>
                               )}
@@ -306,7 +352,7 @@ export default function DataChatInterface() {
                                       via-purple-600 to-blue-700 bg-[length:200%_100%] bg-clip-text
                                       text-transparent animate-[gradient_2s_ease-in-out_infinite]"
                                   >
-                                    {"\u751F\u6210\u56FE\u8868\u4E2D..."}
+                                    {"生成图表中..."}
                                   </span>
                                 </div>
                               ) : (

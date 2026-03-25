@@ -51,11 +51,40 @@ export const POST = createAuthenticatedPOST(
   async function (request) {
     const { id, messages, dataInfo } = request.validatedData;
     const userId = request.session.user.id;
-    const dataEngine = new DataChatEngine(dataInfo.data);
+
+    // dataInfo 可能为空（客户端工具续传场景），此时从已有 session 查数据
+    let data;
+    if (dataInfo) {
+      data = dataInfo.data;
+    } else {
+      const existing = await prisma.chatSession.findFirst({
+        where: { id, userId },
+        include: { data: { select: { data: true } } },
+      });
+      if (!existing) {
+        return ApiResponse.error("会话不存在且未提供数据", 400);
+      }
+      data = existing.data.data;
+    }
+
+    const dataEngine = new DataChatEngine(data);
     const stream = await dataEngine.processQuery(
       messages,
       [],
       async (newMessages) => {
+        // 如果 session 已存在（续传），只追加消息
+        const existingSession = await prisma.chatSession.findUnique({
+          where: { id },
+        });
+        if (existingSession) {
+          newMessages.forEach((msg) => {
+            msg.sessionId = id;
+          });
+          await prisma.chatMessage.createMany({ data: newMessages });
+          return;
+        }
+
+        // 首次创建 session
         const userMsg = newMessages.find((m) => m.role === "user");
         const userText =
           userMsg?.parts?.find((p) => p.type === "text")?.text || "";
