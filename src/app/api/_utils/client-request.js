@@ -16,8 +16,9 @@ instance.interceptors.response.use(
         description: res.data.msg,
         color: "danger",
       });
+      return Promise.reject(new Error(res.data.msg || "请求失败"));
     }
-    return res.data.data;
+    return res.data.data ?? null;
   },
   (error) => {
     const { response } = error;
